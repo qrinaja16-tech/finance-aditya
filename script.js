@@ -1,3 +1,131 @@
+
+// ==========================================================================
+// TAB SWITCHING CONTROLLER (CLEAN SINGLE VIEW NAVIGATION - NO ENDLESS SCROLL)
+// ==========================================================================
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    const target = document.getElementById('tab-' + tabId);
+    if (target) {
+        target.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.nav-menu-btn').forEach(btn => {
+        btn.classList.remove('nav-item-active');
+        btn.classList.add('text-slate-300');
+    });
+
+    const activeBtn = document.getElementById('navBtn-' + tabId);
+    if (activeBtn) {
+        activeBtn.classList.add('nav-item-active');
+        activeBtn.classList.remove('text-slate-300');
+    }
+
+    if (tabId === 'chart') {
+        setTimeout(() => {
+            if (typeof renderFullChart === 'function') renderFullChart();
+        }, 50);
+    }
+
+    closeMobileSidebar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function editSingleSaldo(key) {
+    handleManualEditSaldo(key);
+}
+
+function quickTransferFrom(sourceKey) {
+    switchTab('catat');
+    setJenis('MUTASI', 'form');
+    const mutasiSumber = document.getElementById('mutasiSumber');
+    if (mutasiSumber) mutasiSumber.value = sourceKey;
+}
+
+function bukaModalAturSaldo() {
+    switchTab('dompet');
+}
+
+let keuanganChartFull = null;
+function renderFullChart() {
+    const canvas = document.getElementById('keuanganChartFull');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const walletKeys = ['CASH', 'DANA', 'BNI', 'GOPAY', 'LEMARI'];
+    const colorsMap = {
+        'CASH': '#10b981',
+        'DANA': '#0ea5e9',
+        'BNI': '#f97316',
+        'GOPAY': '#6366f1',
+        'LEMARI': '#a855f7'
+    };
+
+    let labels = [];
+    let dataPoints = [];
+    let bgColors = [];
+
+    walletKeys.forEach(k => {
+        const val = (allSaldoData[k] && allSaldoData[k].saldo > 0) ? Number(allSaldoData[k].saldo) : 0;
+        if (val > 0) {
+            labels.push(AKUN_SALDO[k] || k);
+            dataPoints.push(val);
+            bgColors.push(colorsMap[k] || '#06b6d4');
+        }
+    });
+
+    if (dataPoints.length === 0) {
+        labels = ['Belum Ada Saldo'];
+        dataPoints = [1];
+        bgColors = ['rgba(51, 65, 85, 0.5)'];
+    }
+
+    const config = {
+        labels: labels,
+        datasets: [{
+            data: dataPoints,
+            backgroundColor: bgColors,
+            borderColor: '#0f172a',
+            borderWidth: 2,
+            hoverOffset: 8
+        }]
+    };
+
+    if (keuanganChartFull) {
+        keuanganChartFull.data = config;
+        keuanganChartFull.update();
+    } else {
+        keuanganChartFull = new Chart(ctx, {
+            type: 'doughnut',
+            data: config,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' },
+                            color: '#94a3b8',
+                            padding: 12,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const val = context.raw || 0;
+                                return ` ${context.label}: ${formatRupiah(val)}`;
+                            }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+    }
+}
+
 // ==========================================================================
 // ADIT FINANCIAL SUITE - LUXURY ENTERPRISE CONTROLLER
 // High-Security Auth, Live Countdown Timer, Secret Code Shield,
@@ -57,9 +185,6 @@ const MASTER_SECRET_HASH = "1340386a6621dd0adce3280b7c8d608cc64f5e09fdc16c532e07
 // 160905: PIN 6 Digit default
 // 16090524214: Password original
 const AUTHORIZED_HASHES = [
-    "8cd6cb7e1601eb5dcd0a0d3d8f62c2dd8ee483819f9130a34259a217e927679f", // 1609 (Default 4-Digit PIN)
-    "729830e85be541a109968b0b835e04793292dbb6c20e3e73a413eeb786b4240c", // 2421 (4-Digit PIN)
-    "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4", // 1234 (4-Digit PIN)
     "33fac37ce426ff0df3d1b6383c94db567a43fadc79cc4facdac9e619606c1e49", // 160905
     "28b5c3f56399646964cb53550c00e906b322132f8289a1fdb5023f5704fca80d"  // 16090524214
 ];
@@ -184,34 +309,9 @@ function appendPin(val) {
     if (isBruteForceLocked()) return;
     const input = document.getElementById("authPinInput");
     if (!input) return;
-    if (input.value.length < 4) {
+    if (input.value.length < 10) {
         input.value += val;
     }
-    if (input.value.length === 4) {
-        handlePinSubmit();
-    }
-}
-
-// Mobile Sidebar Off-Canvas Toggles
-function toggleMobileSidebar() {
-    const sidebar = document.getElementById("sidebarNav");
-    const backdrop = document.getElementById("sidebarBackdrop");
-    if (!sidebar) return;
-    const isClosed = sidebar.classList.contains("-translate-x-full");
-    if (isClosed) {
-        sidebar.classList.remove("-translate-x-full");
-        if (backdrop) backdrop.classList.remove("hidden");
-    } else {
-        sidebar.classList.add("-translate-x-full");
-        if (backdrop) backdrop.classList.add("hidden");
-    }
-}
-
-function closeMobileSidebar() {
-    const sidebar = document.getElementById("sidebarNav");
-    const backdrop = document.getElementById("sidebarBackdrop");
-    if (sidebar) sidebar.classList.add("-translate-x-full");
-    if (backdrop) backdrop.classList.add("hidden");
 }
 
 function clearPin() {
@@ -426,21 +526,17 @@ function formatCountdownText(totalSeconds) {
 }
 
 function updateCountdownDisplay() {
-    const text = formatCountdownText(sessionCountdownSeconds);
     const display = document.getElementById("sessionCountdownDisplay");
-    const displayMobile = document.getElementById("sessionCountdownDisplayMobile");
-    
-    [display, displayMobile].forEach(el => {
-        if (!el) return;
-        el.textContent = text;
+    if (display) {
+        display.textContent = formatCountdownText(sessionCountdownSeconds);
         if (sessionCountdownSeconds <= 5) {
-            el.parentElement.classList.remove("border-amber-500/30", "text-amber-400");
-            el.parentElement.classList.add("border-rose-500/50", "text-rose-400", "animate-pulse");
+            display.parentElement.classList.remove("border-amber-500/30", "text-amber-400");
+            display.parentElement.classList.add("border-rose-500/50", "text-rose-400", "animate-pulse");
         } else {
-            el.parentElement.classList.remove("border-rose-500/50", "text-rose-400", "animate-pulse");
-            el.parentElement.classList.add("border-amber-500/30", "text-amber-400");
+            display.parentElement.classList.remove("border-rose-500/50", "text-rose-400", "animate-pulse");
+            display.parentElement.classList.add("border-amber-500/30", "text-amber-400");
         }
-    });
+    }
 }
 
 function resetSessionCountdown() {
@@ -615,17 +711,18 @@ function tutupModalGantiPin() {
 }
 
 async function handleGantiPin(e) {
-    if (e) e.preventDefault();
-    const kodeRahasia = (document.getElementById('gantiPinKodeRahasia')?.value || '').trim();
-    const pinBaru = (document.getElementById('pinBaru')?.value || '').trim();
-    const pinKonfirmasi = (document.getElementById('pinKonfirmasi')?.value || '').trim();
+    e.preventDefault();
+    const kodeRahasia = document.getElementById('gantiPinKodeRahasia').value.trim();
+    const pinLama = document.getElementById('pinLama').value.trim();
+    const pinBaru = document.getElementById('pinBaru').value.trim();
+    const pinKonfirmasi = document.getElementById('pinKonfirmasi').value.trim();
 
-    if (!kodeRahasia || !pinBaru || !pinKonfirmasi) {
-        showToast("Kode Rahasia dan PIN Baru wajib diisi!", "warning");
+    if (!kodeRahasia || !pinLama || !pinBaru || !pinKonfirmasi) {
+        showToast("Semua kolom termasuk Kode Rahasia wajib diisi!", "warning");
         return;
     }
 
-    // 1. Verifikasi Kode Rahasia Pemilik ("Aditya_24214")
+    // 1. Verifikasi Kode Rahasia ("Aditya_24214")
     const hashedSecret = await sha256(kodeRahasia);
     const isSecretValid = (kodeRahasia === "Aditya_24214") || (hashedSecret === MASTER_SECRET_HASH);
 
@@ -641,9 +738,14 @@ async function handleGantiPin(e) {
         return;
     }
 
-    // 2. Strict 4-Digit PIN Validation
-    if (!/^[0-9]{4}$/.test(pinBaru)) {
-        showToast("PIN Baru harus tepat 4 angka numerik (contoh: 1609)!", "error");
+    // 2. Batasan Panjang PIN Baru (Maksimal 10 Karakter)
+    if (pinBaru.length > 10) {
+        showToast("PIN Baru maksimal 10 karakter!", "error");
+        return;
+    }
+
+    if (pinBaru.length < 4) {
+        showToast("PIN Baru minimal 4 karakter!", "warning");
         return;
     }
 
@@ -652,7 +754,17 @@ async function handleGantiPin(e) {
         return;
     }
 
-    // 3. Hash dan simpan PIN Baru
+    // 3. Verifikasi PIN Lama
+    const hashedLama = await sha256(pinLama);
+    const customHash = localStorage.getItem("finance_custom_pin_hash");
+    const isOldValid = (customHash && customHash === hashedLama) || AUTHORIZED_HASHES.includes(hashedLama);
+
+    if (!isOldValid) {
+        showToast("PIN Lama yang Anda masukkan salah!", "error");
+        return;
+    }
+
+    // 4. Hash dan simpan PIN Baru
     const newHash = await sha256(pinBaru);
     localStorage.setItem("finance_custom_pin_hash", newHash);
 
@@ -668,7 +780,7 @@ async function handleGantiPin(e) {
     Swal.fire({
         icon: 'success',
         title: 'PIN Berhasil Diperbarui!',
-        text: 'PIN baru 4-digit Anda telah aktif dan tersimpan aman.',
+        text: 'PIN baru Anda (maksimal 10 karakter) telah aktif dan tersimpan aman bersama otoritas Kode Rahasia.',
         background: '#0f172a',
         color: '#f8fafc',
         confirmButtonColor: '#10b981'
@@ -1008,7 +1120,7 @@ function handleQuickInput() {
         const first = currentParsedList[0];
         setJenis(first.jenis, 'form');
         document.getElementById('nama').value = first.nama;
-        if (document.getElementById('kategori')) document.getElementById('kategori').value = first.kategori;
+        document.getElementById('kategori').value = first.kategori;
         if (first.jenis === 'MUTASI') {
             document.getElementById('mutasiSumber').value = first.subMetode;
             document.getElementById('mutasiTujuan').value = first.akunTujuan;
@@ -1116,64 +1228,61 @@ async function submitQuickInput() {
 
 function setJenis(value, context) {
     if (context === 'form') {
-        const jenisInput = document.getElementById('jenis');
-        if (jenisInput) jenisInput.value = value;
+        document.getElementById('jenis').value = value;
         const btnIn = document.getElementById('formBtnPemasukan');
         const btnOut = document.getElementById('formBtnPengeluaran');
         const btnMut = document.getElementById('formBtnMutasi');
 
-        if (btnIn) btnIn.className = 'jenis-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all';
-        if (btnOut) btnOut.className = 'jenis-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all';
-        if (btnMut) btnMut.className = 'jenis-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all';
+        btnIn.className = 'jenis-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all';
+        btnOut.className = 'jenis-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all';
+        btnMut.className = 'jenis-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all';
 
         const regularMetode = document.getElementById('regularMetodeContainer');
         const mutasiContainer = document.getElementById('mutasiAkunContainer');
         const kategoriSelect = document.getElementById('kategori');
 
         if (value === 'PEMASUKAN') {
-            if (btnIn) btnIn.classList.add('active-pemasukan');
-            if (regularMetode) regularMetode.classList.remove('hidden');
-            if (mutasiContainer) mutasiContainer.classList.add('hidden');
-            if (kategoriSelect && kategoriSelect.value === 'Mutasi Saldo') kategoriSelect.value = 'Lain-lain';
+            btnIn.classList.add('active-pemasukan');
+            regularMetode.classList.remove('hidden');
+            mutasiContainer.classList.add('hidden');
+            if (kategoriSelect.value === 'Mutasi Saldo') kategoriSelect.value = 'Lain-lain';
         } else if (value === 'PENGELUARAN') {
-            if (btnOut) btnOut.classList.add('active-pengeluaran');
-            if (regularMetode) regularMetode.classList.remove('hidden');
-            if (mutasiContainer) mutasiContainer.classList.add('hidden');
-            if (kategoriSelect && kategoriSelect.value === 'Mutasi Saldo') kategoriSelect.value = 'Lain-lain';
+            btnOut.classList.add('active-pengeluaran');
+            regularMetode.classList.remove('hidden');
+            mutasiContainer.classList.add('hidden');
+            if (kategoriSelect.value === 'Mutasi Saldo') kategoriSelect.value = 'Lain-lain';
         } else if (value === 'MUTASI') {
-            if (btnMut) btnMut.classList.add('active-mutasi');
-            if (regularMetode) regularMetode.classList.add('hidden');
-            if (mutasiContainer) mutasiContainer.classList.remove('hidden');
-            if (kategoriSelect) kategoriSelect.value = 'Mutasi Saldo';
+            btnMut.classList.add('active-mutasi');
+            regularMetode.classList.add('hidden');
+            mutasiContainer.classList.remove('hidden');
+            kategoriSelect.value = 'Mutasi Saldo';
         }
     } else if (context === 'edit') {
-        const editJenis = document.getElementById('editJenis');
-        if (editJenis) editJenis.value = value;
+        document.getElementById('editJenis').value = value;
         const btnIn = document.getElementById('editBtnPemasukan');
         const btnOut = document.getElementById('editBtnPengeluaran');
         const btnMut = document.getElementById('editBtnMutasi');
 
-        if (btnIn) btnIn.className = 'jenis-btn py-2 rounded-xl text-xs font-bold';
-        if (btnOut) btnOut.className = 'jenis-btn py-2 rounded-xl text-xs font-bold';
-        if (btnMut) btnMut.className = 'jenis-btn py-2 rounded-xl text-xs font-bold';
+        btnIn.className = 'jenis-btn py-2 rounded-xl text-xs font-bold';
+        btnOut.className = 'jenis-btn py-2 rounded-xl text-xs font-bold';
+        btnMut.className = 'jenis-btn py-2 rounded-xl text-xs font-bold';
 
         const regularMetode = document.getElementById('editRegularMetodeContainer');
         const mutasiContainer = document.getElementById('editMutasiContainer');
 
         if (value === 'PEMASUKAN') {
-            if (btnIn) btnIn.classList.add('active-pemasukan');
-            if (regularMetode) regularMetode.classList.remove('hidden');
-            if (mutasiContainer) mutasiContainer.classList.add('hidden');
+            btnIn.classList.add('active-pemasukan');
+            regularMetode.classList.remove('hidden');
+            mutasiContainer.classList.add('hidden');
         } else if (value === 'PENGELUARAN') {
-            if (btnOut) btnOut.classList.add('active-pengeluaran');
-            if (regularMetode) regularMetode.classList.remove('hidden');
-            if (mutasiContainer) mutasiContainer.classList.add('hidden');
+            btnOut.classList.add('active-pengeluaran');
+            regularMetode.classList.remove('hidden');
+            mutasiContainer.classList.add('hidden');
         } else if (value === 'MUTASI') {
-            if (btnMut) btnMut.classList.add('active-mutasi');
-            if (regularMetode) regularMetode.classList.add('hidden');
-            if (mutasiContainer) mutasiContainer.classList.remove('hidden');
-            const editKat = document.getElementById('editKategori');
-            if (editKat) editKat.value = 'Mutasi Saldo';
+            btnMut.classList.add('active-mutasi');
+            regularMetode.classList.add('hidden');
+            mutasiContainer.classList.remove('hidden');
+            document.getElementById('editKategori').value = 'Mutasi Saldo';
         }
     }
 }
@@ -1293,67 +1402,71 @@ function calculateTotalSaldoGabungan() {
     let total = 0;
     for (const key in AKUN_SALDO) {
         if (allSaldoData[key] && !isNaN(allSaldoData[key].saldo)) {
-            total += allSaldoData[key].saldo;
+            total += Number(allSaldoData[key].saldo);
         }
     }
-    document.getElementById('totalSaldoGabungan').textContent = formatRupiah(total);
+    const formatted = formatRupiah(total);
+    const totalEl = document.getElementById('totalSaldoGabungan');
+    if (totalEl) totalEl.textContent = formatted;
+
+    const totalLikuid = document.getElementById('totalSaldoLikuidTable');
+    if (totalLikuid) totalLikuid.textContent = formatted;
 }
 
 function renderSaldoTable() {
+    // 1. Update 5 Colorful Multi-Wallet Cards on Dashboard & Dompet
+    const walletKeys = ['CASH', 'DANA', 'BNI', 'GOPAY', 'LEMARI'];
+    walletKeys.forEach(key => {
+        const val = (allSaldoData[key] && !isNaN(allSaldoData[key].saldo)) ? Number(allSaldoData[key].saldo) : 0;
+        const formatted = formatRupiah(val);
+        
+        // Update all elements matching the wallet ID
+        const els = document.querySelectorAll('#cardSaldo_' + key);
+        els.forEach(el => el.textContent = formatted);
+        
+        const singleEl = document.getElementById('cardSaldo_' + key);
+        if (singleEl) singleEl.textContent = formatted;
+    });
+
+    // 2. Update Brankas Table (saldoTableBody)
     const tbody = document.getElementById('saldoTableBody');
     if (tbody) {
         tbody.innerHTML = '';
         const orderedKeys = ['CASH', 'LEMARI', 'BNI', 'DANA', 'GOPAY'];
         orderedKeys.forEach(key => {
-            if (allSaldoData[key]) {
-                const data = allSaldoData[key];
-                const row = tbody.insertRow();
-                row.className = "hover:bg-slate-800/40 transition";
-                
-                let iconClass = 'fa-wallet';
-                let iconColor = 'text-cyan-400';
-                if (key === 'CASH') { iconClass = 'fa-money-bill-1'; iconColor = 'text-emerald-400'; }
-                else if (key === 'LEMARI') { iconClass = 'fa-box-archive'; iconColor = 'text-amber-400'; }
-                else if (key === 'BNI') { iconClass = 'fa-building-columns'; iconColor = 'text-orange-400'; }
-                else if (key === 'DANA') { iconClass = 'fa-mobile-screen-button'; iconColor = 'text-blue-400'; }
-                else if (key === 'GOPAY') { iconClass = 'fa-motorcycle'; iconColor = 'text-teal-400'; }
+            const data = allSaldoData[key] || { nama: AKUN_SALDO[key] || key, saldo: 0 };
+            const row = tbody.insertRow();
+            row.className = "hover:bg-slate-800/40 transition border-b border-slate-800/50";
+            
+            let iconClass = 'fa-wallet';
+            let iconColor = 'text-cyan-400';
+            if (key === 'CASH') { iconClass = 'fa-money-bill-1'; iconColor = 'text-emerald-400'; }
+            else if (key === 'LEMARI') { iconClass = 'fa-box-archive'; iconColor = 'text-amber-400'; }
+            else if (key === 'BNI') { iconClass = 'fa-building-columns'; iconColor = 'text-orange-400'; }
+            else if (key === 'DANA') { iconClass = 'fa-mobile-screen-button'; iconColor = 'text-blue-400'; }
+            else if (key === 'GOPAY') { iconClass = 'fa-motorcycle'; iconColor = 'text-teal-400'; }
 
-                const akunCell = row.insertCell();
-                akunCell.className = "py-3 px-3 font-semibold text-white flex items-center gap-2";
-                akunCell.innerHTML = `<i class="fa-solid ${iconClass} ${iconColor} text-sm"></i> <span>${data.nama}</span>`;
-                
-                const saldoCell = row.insertCell();
-                saldoCell.className = "py-3 px-3 text-right font-extrabold text-cyan-400 saldo-value";
-                saldoCell.textContent = formatRupiah(data.saldo || 0);
-                
-                const aksiCell = row.insertCell();
-                aksiCell.className = "py-3 px-3 text-center";
-                aksiCell.innerHTML = `
-                    <button type="button" onclick="handleManualEditSaldo('${key}')" title="Set Saldo ${data.nama}"
-                            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition">
-                        <i class="fa-solid fa-pen text-[10px]"></i> Edit
-                    </button>
-                `;
-            }
+            const akunCell = row.insertCell();
+            akunCell.className = "py-3.5 px-4 font-semibold text-white flex items-center gap-2.5 text-xs";
+            akunCell.innerHTML = `<i class="fa-solid ${iconClass} ${iconColor} text-sm"></i> <span>${data.nama || AKUN_SALDO[key]}</span>`;
+            
+            const saldoCell = row.insertCell();
+            saldoCell.className = "py-3.5 px-4 text-right font-extrabold text-cyan-400 text-xs saldo-value";
+            saldoCell.textContent = formatRupiah(data.saldo || 0);
+            
+            const aksiCell = row.insertCell();
+            aksiCell.className = "py-3.5 px-4 text-center";
+            aksiCell.innerHTML = `
+                <button type="button" onclick="handleManualEditSaldo('${key}')" title="Set Saldo ${data.nama || key}"
+                        class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition flex items-center gap-1 mx-auto">
+                    <i class="fa-solid fa-pen text-[10px]"></i> Edit
+                </button>
+            `;
         });
     }
 
-    // Direct Update to Multi-Wallet Cards
-    const walletMap = {
-        'CASH': 'cardSaldo_CASH',
-        'DANA': 'cardSaldo_DANA',
-        'BNI': 'cardSaldo_BNI',
-        'GOPAY': 'cardSaldo_GOPAY',
-        'LEMARI': 'cardSaldo_LEMARI'
-    };
-
-    for (const [key, elementId] of Object.entries(walletMap)) {
-        const el = document.getElementById(elementId);
-        if (el) {
-            const val = allSaldoData[key] ? (allSaldoData[key].saldo || 0) : 0;
-            el.textContent = formatRupiah(val);
-        }
-    }
+    // 3. Always Calculate and Display Total Net Worth
+    calculateTotalSaldoGabungan();
 }
 
 // EDIT SALDO MANUAL DENGAN PEMBERSIHAN TITIK YANG AKURAT
@@ -1771,7 +1884,7 @@ document.getElementById('transaksiForm').addEventListener('submit', async functi
     const nominal = parseFloat(document.getElementById('nominal').value);
     const tanggal = document.getElementById('tanggal').value;
     const nama = document.getElementById('nama').value.trim();
-    const kategori = document.getElementById('kategori')?.value || 'Umum';
+    const kategori = document.getElementById('kategori').value;
 
     if (!nominal || isNaN(nominal) || nominal <= 0) {
         showToast("Nominal transaksi harus lebih dari 0!", "warning");
@@ -1852,7 +1965,7 @@ document.getElementById('editForm').addEventListener('submit', async function(e)
 
     const newJenis = document.getElementById('editJenis').value;
     const newTanggal = document.getElementById('editTanggal').value;
-    const newKategori = document.getElementById('editKategori')?.value || 'Umum';
+    const newKategori = document.getElementById('editKategori').value;
     const newNama = document.getElementById('editNama').value.trim();
     const newNominal = parseFloat(document.getElementById('editNominal').value);
 
@@ -1922,7 +2035,7 @@ function populateEditForm(id, data) {
     document.getElementById('editId').value = id;
     document.getElementById('editTanggal').value = data.tanggal;
     document.getElementById('editNama').value = data.nama;
-    if (document.getElementById('editKategori')) document.getElementById('editKategori').value = data.kategori || 'Umum';
+    document.getElementById('editKategori').value = data.kategori || 'Lain-lain';
     setRupiahMaskValue('editNominalMasked', 'editNominal', data.nominal);
 
     setJenis(data.jenis || 'PEMASUKAN', 'edit');
@@ -2015,68 +2128,12 @@ function listenForTransactions() {
     });
 }
 
-
-// Recent Transactions Widget (Latest 8 items, no category)
-function renderRecentTransactions(allData) {
-    const container = document.getElementById('recentTransactionsList');
-    if (!container) return;
-    container.innerHTML = '';
-
-    const list = Object.keys(allData).map(k => ({ id: k, ...allData[k] }))
-        .sort((a, b) => {
-            const dateA = a.tanggal || '';
-            const dateB = b.tanggal || '';
-            if (dateA !== dateB) return dateB.localeCompare(dateA);
-            return (b.lastUpdated || b.timestamp || 0) - (a.lastUpdated || a.timestamp || 0);
-        }).slice(0, 8);
-
-    if (list.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">Belum ada transaksi tercatat</div>`;
-        return;
-    }
-
-    list.forEach(item => {
-        const isIncome = item.jenis === 'PEMASUKAN';
-        const isMutasi = item.jenis === 'MUTASI';
-        
-        let icon = isIncome ? 'fa-arrow-down text-emerald-400' : (isMutasi ? 'fa-right-left text-amber-400' : 'fa-arrow-up text-rose-400');
-        let iconBg = isIncome ? 'bg-emerald-500/10 border-emerald-500/30' : (isMutasi ? 'bg-amber-500/10 border-amber-500/30' : 'bg-rose-500/10 border-rose-500/30');
-        let prefix = isIncome ? '+ ' : (isMutasi ? '⇄ ' : '- ');
-        let colorClass = isIncome ? 'text-emerald-400' : (isMutasi ? 'text-amber-400' : 'text-rose-400');
-        let wallet = item.metode === 'CASH' ? 'Cash' : (item.subMetode || item.metode || 'Dompet');
-
-        const div = document.createElement('div');
-        div.className = "flex items-center justify-between p-3 rounded-2xl bg-slate-900/70 border border-slate-800/80 hover:border-slate-700/80 transition";
-        div.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl ${iconBg} border flex items-center justify-center shrink-0">
-                    <i class="fa-solid ${icon} text-xs"></i>
-                </div>
-                <div class="truncate">
-                    <div class="text-xs font-bold text-white truncate">${item.nama || 'Transaksi'}</div>
-                    <div class="text-[10px] text-slate-400 flex items-center gap-2 mt-0.5">
-                        <span class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-semibold">${wallet}</span>
-                        <span>${item.tanggal || ''}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="text-right shrink-0 ml-3">
-                <div class="text-xs font-extrabold ${colorClass} money-value">${prefix}${formatRupiah(item.nominal || 0)}</div>
-            </div>
-        `;
-        container.appendChild(div);
-    });
-}
-
 function renderDashboardAndTable(allData) {
     const tbody = document.getElementById('transaksiTableBody');
-    if (!tbody) return;
     tbody.innerHTML = '';
     
-    const filterPeriodeElem = document.getElementById('filter-periode-ringkasan');
-    const filterPeriode = filterPeriodeElem ? filterPeriodeElem.value : 'MONTHLY';
-    const filterJenisElem = document.getElementById('filterJenis');
-    const filterJenis = filterJenisElem ? filterJenisElem.value : 'ALL';
+    const filterPeriode = document.getElementById('filter-periode-ringkasan').value; 
+    const filterJenis = document.getElementById('filterJenis').value;
     const today = getTodayDateString();
     const currentMonthYear = getCurrentMonthYearString();
     
@@ -2087,6 +2144,7 @@ function renderDashboardAndTable(allData) {
     let totalPengeluaran = 0;
     let totalMutasi = 0;
     let filteredTransactions = {};
+    let categoryExpenses = {};
 
     for (const id in allData) {
         const transaction = allData[id];
@@ -2107,9 +2165,10 @@ function renderDashboardAndTable(allData) {
         let isMatchSearch = true;
         if (searchQuery.length > 0) {
             const nama = (transaction.nama || '').toLowerCase();
+            const kategori = (transaction.kategori || '').toLowerCase();
             const metode = (transaction.metode || '').toLowerCase();
             const sub = (transaction.subMetode || '').toLowerCase();
-            if (!nama.includes(searchQuery) && !metode.includes(searchQuery) && !sub.includes(searchQuery)) {
+            if (!nama.includes(searchQuery) && !kategori.includes(searchQuery) && !metode.includes(searchQuery) && !sub.includes(searchQuery)) {
                 isMatchSearch = false;
             }
         }
@@ -2121,6 +2180,8 @@ function renderDashboardAndTable(allData) {
                 totalPemasukan += (transaction.nominal || 0);
             } else if (transaction.jenis === 'PENGELUARAN') {
                 totalPengeluaran += (transaction.nominal || 0);
+                const kat = transaction.kategori || 'Lain-lain';
+                categoryExpenses[kat] = (categoryExpenses[kat] || 0) + (transaction.nominal || 0);
             } else if (transaction.jenis === 'MUTASI') {
                 totalMutasi += (transaction.nominal || 0);
             }
@@ -2128,37 +2189,51 @@ function renderDashboardAndTable(allData) {
     }
 
     // 1. Update Metrics
-    const totalPemasukanEl = document.getElementById('totalPemasukan');
-    if (totalPemasukanEl) totalPemasukanEl.textContent = '+ ' + formatRupiah(totalPemasukan);
-
-    const totalPengeluaranEl = document.getElementById('totalPengeluaran');
-    if (totalPengeluaranEl) totalPengeluaranEl.textContent = '- ' + formatRupiah(totalPengeluaran);
+    document.getElementById('totalPemasukan').textContent = formatRupiah(totalPemasukan);
+    document.getElementById('totalPengeluaran').textContent = formatRupiah(totalPengeluaran);
     
-    // Saving Rate / Sisa
-    const savingRateEl = document.getElementById('savingRateInfo');
-    if (savingRateEl) {
-        if (totalPemasukan > 0) {
-            const savingRate = Math.max(0, Math.round(((totalPemasukan - totalPengeluaran) / totalPemasukan) * 100));
-            savingRateEl.textContent = `${savingRate}%`;
+    let ratio = 0;
+    if (totalPemasukan > 0) {
+        ratio = (totalPengeluaran / totalPemasukan) * 100;
+        if (ratio > 1000) ratio = 1000;
+    }
+    
+    document.getElementById('persentasePengeluaran').textContent = `${ratio.toFixed(2)}%`;
+    const limitInfoElement = document.getElementById('spending-limit-info');
+    const warningElement = document.getElementById('warning-ratio');
+    
+    warningElement.classList.add('hidden');
+    if (totalPemasukan <= 0) {
+        limitInfoElement.textContent = "Masukkan Pemasukan untuk menghitung rasio pengeluaran.";
+        limitInfoElement.style.color = '#94a3b8';
+    } else if (ratio <= 100) {
+        const remainingAmount = totalPemasukan - totalPengeluaran;
+        if (ratio < 50) {
+            limitInfoElement.textContent = `Aman! Pengeluaran ${ratio.toFixed(1)}%. Sisa kas: ${formatRupiah(remainingAmount)}`;
+            limitInfoElement.style.color = '#34d399';
+        } else if (ratio < 80) {
+            limitInfoElement.textContent = `Waspada, pengeluaran sudah ${ratio.toFixed(1)}%. Sisa: ${formatRupiah(remainingAmount)}`;
+            limitInfoElement.style.color = '#fbbf24';
         } else {
-            savingRateEl.textContent = totalPengeluaran > 0 ? '0%' : '100%';
+            limitInfoElement.textContent = `Kritis! Pengeluaran ${ratio.toFixed(1)}%. Sisa: ${formatRupiah(remainingAmount)}`;
+            limitInfoElement.style.color = '#f87171';
+            if (ratio === 100) {
+                warningElement.textContent = "🛑 Anggaran periode ini telah mencapai 100%!";
+                warningElement.classList.remove('hidden');
+            }
         }
+    } else {
+        const overSpent = totalPengeluaran - totalPemasukan;
+        limitInfoElement.textContent = `Defisit! Pengeluaran melebihi pemasukan ${formatRupiah(overSpent)}.`;
+        limitInfoElement.style.color = '#fb7185';
+        warningElement.textContent = `🚨 Defisit Anggaran: Rasio ${ratio.toFixed(2)}%!`;
+        warningElement.classList.remove('hidden');
     }
 
-    // Optional legacy metrics (null-safe)
-    const persentaseElem = document.getElementById('persentasePengeluaran');
-    if (persentaseElem) {
-        let ratio = totalPemasukan > 0 ? (totalPengeluaran / totalPemasukan) * 100 : 0;
-        persentaseElem.textContent = `${ratio.toFixed(2)}%`;
-    }
+    // 2. Update Charts
+    updateChart(totalPengeluaran, totalPemasukan, categoryExpenses);
 
-    // 2. Render Recent Transactions List
-    renderRecentTransactions(allData);
-
-    // 3. Update Chart
-    updateChart(totalPengeluaran, totalPemasukan);
-
-    // 4. Render Table (6 Columns: Tanggal, Jenis, Metode, Keterangan, Nominal, Aksi - NO CATEGORY!)
+    // 3. Render Table
     const sortedKeys = Object.keys(filteredTransactions).sort((a, b) => {
         const dateA = filteredTransactions[a].tanggal || '';
         const dateB = filteredTransactions[b].tanggal || '';
@@ -2168,9 +2243,10 @@ function renderDashboardAndTable(allData) {
     });
 
     const emptyState = document.getElementById('tableEmptyState');
-    if (emptyState) {
-        if (sortedKeys.length === 0) emptyState.classList.remove('hidden');
-        else emptyState.classList.add('hidden');
+    if (sortedKeys.length === 0) {
+        emptyState.classList.remove('hidden');
+    } else {
+        emptyState.classList.add('hidden');
     }
 
     sortedKeys.forEach(id => {
@@ -2187,12 +2263,12 @@ function renderDashboardAndTable(allData) {
             jenisBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"><i class="fa-solid fa-arrow-down text-[9px]"></i> Pemasukan</span>`;
             nominalPrefix = '+ ';
             nominalClass = 'text-emerald-400';
-            metodeDesc = transaction.metode === 'CASH' ? 'Cash' : `${transaction.metode} (${transaction.subMetode || ''})`;
+            metodeDesc = transaction.metode === 'CASH' ? 'Cash' : `${transaction.metode} (${transaction.subMetode})`;
         } else if (transaction.jenis === 'PENGELUARAN') {
             jenisBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30"><i class="fa-solid fa-arrow-up text-[9px]"></i> Pengeluaran</span>`;
             nominalPrefix = '- ';
             nominalClass = 'text-rose-400';
-            metodeDesc = transaction.metode === 'CASH' ? 'Cash' : `${transaction.metode} (${transaction.subMetode || ''})`;
+            metodeDesc = transaction.metode === 'CASH' ? 'Cash' : `${transaction.metode} (${transaction.subMetode})`;
         } else if (transaction.jenis === 'MUTASI') {
             jenisBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30"><i class="fa-solid fa-right-left text-[9px]"></i> Mutasi</span>`;
             nominalPrefix = '⇄ ';
@@ -2200,18 +2276,15 @@ function renderDashboardAndTable(allData) {
             metodeDesc = `${transaction.subMetode} ➔ ${transaction.akunTujuan || 'DANA'}`;
         }
 
-        // Col 1: Tanggal
+        const katBadge = `<span class="badge-category ml-1">${transaction.kategori || 'Lain-lain'}</span>`;
+
         row.insertCell().innerHTML = `<span class="font-medium text-slate-300">${transaction.tanggal}</span>`;
-        // Col 2: Jenis (NO CATEGORY BADGE!)
-        row.insertCell().innerHTML = jenisBadge;
-        // Col 3: Metode / Akun
+        row.insertCell().innerHTML = `<div class="flex items-center flex-wrap gap-1">${jenisBadge} ${katBadge}</div>`;
         row.insertCell().innerHTML = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700/80"><i class="fa-solid fa-receipt text-slate-500 mr-1"></i>${metodeDesc}</span>`;
-        // Col 4: Keterangan
         row.insertCell().innerHTML = `<span class="font-semibold text-white">${transaction.nama}</span>`;
-        // Col 5: Nominal
         row.insertCell().innerHTML = `<div class="text-right font-extrabold ${nominalClass} table-nominal">${nominalPrefix}${formatRupiah(transaction.nominal)}</div>`;
         
-        // Col 6: Aksi
+        // Actions
         const aksiCell = row.insertCell();
         aksiCell.className = "text-center";
         aksiCell.innerHTML = `
@@ -2229,43 +2302,61 @@ function renderDashboardAndTable(allData) {
     });
 }
 
+// ==========================================================================
+// 12. DYNAMIC CHART MODES (CASHFLOW & CATEGORY DISTRIBUTION)
+// ==========================================================================
+
 function switchChartMode(mode) {
     currentChartMode = mode;
+    const btnCashflow = document.getElementById('btnChartCashflow');
+    const btnCategory = document.getElementById('btnChartCategory');
+
+    if (mode === 'cashflow') {
+        btnCashflow.classList.add('active');
+        btnCategory.classList.remove('active');
+        btnCategory.classList.add('text-slate-400');
+        document.getElementById('chartSubtitle').textContent = "Rasio Realisasi Pengeluaran terhadap Pemasukan";
+    } else {
+        btnCategory.classList.add('active');
+        btnCashflow.classList.remove('active');
+        btnCashflow.classList.add('text-slate-400');
+        document.getElementById('chartSubtitle').textContent = "Distribusi Nominal Pengeluaran per Kategori";
+    }
     filterAndRender();
 }
 
-function updateChart(totalPengeluaran, totalPemasukan) {
-    const canvas = document.getElementById('keuanganChart');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    // Chart represents Multi-Wallet distribution (CASH, DANA, BNI, GOPAY, LEMARI)
-    const walletKeys = ['CASH', 'DANA', 'BNI', 'GOPAY', 'LEMARI'];
-    const colorsMap = {
-        'CASH': '#10b981',   // Emerald
-        'DANA': '#0ea5e9',   // Sky Blue
-        'BNI': '#f97316',    // Orange
-        'GOPAY': '#6366f1',  // Indigo
-        'LEMARI': '#a855f7'  // Purple
-    };
+function updateChart(totalPengeluaran, totalPemasukan, categoryExpenses) {
+    const ctx = document.getElementById('keuanganChart').getContext('2d');
+    const sisaUang = Math.max(0, totalPemasukan - totalPengeluaran);
 
     let labels = [];
     let dataPoints = [];
     let bgColors = [];
+    let borderColors = [];
 
-    walletKeys.forEach(k => {
-        const val = (allSaldoData[k] && allSaldoData[k].saldo > 0) ? allSaldoData[k].saldo : 0;
-        if (val > 0) {
-            labels.push(AKUN_SALDO[k] || k);
-            dataPoints.push(val);
-            bgColors.push(colorsMap[k] || '#06b6d4');
+    if (currentChartMode === 'cashflow') {
+        labels = ['Pengeluaran', 'Sisa Kas'];
+        dataPoints = [totalPengeluaran, sisaUang];
+        bgColors = ['rgba(244, 63, 94, 0.85)', 'rgba(16, 185, 129, 0.85)'];
+        borderColors = ['#f43f5e', '#10b981'];
+    } else {
+        labels = Object.keys(categoryExpenses);
+        dataPoints = Object.values(categoryExpenses);
+
+        const palette = [
+            '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b',
+            '#10b981', '#14b8a6', '#f43f5e', '#6366f1', '#64748b'
+        ];
+
+        bgColors = labels.map((_, i) => palette[i % palette.length]);
+        borderColors = bgColors;
+
+        if (labels.length === 0) {
+            labels = ['Belum Ada Pengeluaran'];
+            dataPoints = [1];
+            bgColors = ['rgba(51, 65, 85, 0.5)'];
+            borderColors = ['#334155'];
         }
-    });
-
-    if (dataPoints.length === 0) {
-        labels = ['Belum Ada Saldo'];
-        dataPoints = [1];
-        bgColors = ['rgba(51, 65, 85, 0.5)'];
     }
 
     const chartConfig = {
@@ -2273,9 +2364,9 @@ function updateChart(totalPengeluaran, totalPemasukan) {
         datasets: [{
             data: dataPoints,
             backgroundColor: bgColors,
-            borderColor: '#0f172a',
+            borderColor: borderColors,
             borderWidth: 2,
-            hoverOffset: 6
+            hoverOffset: 8
         }]
     };
 
@@ -2293,9 +2384,9 @@ function updateChart(totalPengeluaran, totalPemasukan) {
                     legend: {
                         position: 'bottom',
                         labels: {
-                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 10, weight: '600' },
+                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' },
                             color: '#94a3b8',
-                            padding: 10,
+                            padding: 12,
                             usePointStyle: true,
                             pointStyle: 'circle'
                         }
@@ -2309,23 +2400,25 @@ function updateChart(totalPengeluaran, totalPemasukan) {
                         }
                     }
                 },
-                cutout: '70%'
+                cutout: '68%'
             }
         });
     }
 }
 
+// ==========================================================================
+// 13. EXPORT REPORT TO EXCEL / CSV DIRECTLY FROM BROWSER
+// ==========================================================================
+
 function exportToCSV() {
-    const filterPeriodeElem = document.getElementById('filter-periode-ringkasan');
-    const filterPeriode = filterPeriodeElem ? filterPeriodeElem.value : 'MONTHLY';
-    const filterJenisElem = document.getElementById('filterJenis');
-    const filterJenis = filterJenisElem ? filterJenisElem.value : 'ALL';
+    const filterPeriode = document.getElementById('filter-periode-ringkasan').value;
+    const filterJenis = document.getElementById('filterJenis').value;
     const today = getTodayDateString();
     const currentMonthYear = getCurrentMonthYearString();
     const searchQuery = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
 
     const rows = [];
-    rows.push(["Tanggal", "Jenis", "Metode / Akun", "Keterangan", "Nominal (Rp)", "Waktu Dicatat"]);
+    rows.push(["Tanggal", "Jenis", "Kategori", "Metode / Akun", "Keterangan", "Nominal (Rp)", "Waktu Dicatat"]);
 
     for (const id in allTransactionsData) {
         const item = allTransactionsData[id];
@@ -2343,8 +2436,8 @@ function exportToCSV() {
         let matchSearch = true;
         if (searchQuery) {
             const nama = (item.nama || '').toLowerCase();
-            const met = (item.metode || '').toLowerCase();
-            if (!nama.includes(searchQuery) && !met.includes(searchQuery)) matchSearch = false;
+            const kat = (item.kategori || '').toLowerCase();
+            if (!nama.includes(searchQuery) && !kat.includes(searchQuery)) matchSearch = false;
         }
 
         if (matchPeriode && matchJenis && matchSearch) {
@@ -2352,6 +2445,7 @@ function exportToCSV() {
             rows.push([
                 item.tanggal,
                 item.jenis,
+                item.kategori || 'Lain-lain',
                 akunDesc,
                 `"${(item.nama || '').replace(/"/g, '""')}"`,
                 item.nominal,

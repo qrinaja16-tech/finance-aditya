@@ -239,57 +239,57 @@
 
             <!-- Nav Links List -->
             <nav class="space-y-1.5">
-                <a href="#dashboard-overview" onclick="closeMobileSidebar()" class="nav-item-active flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition">
+                <button type="button" id="navBtn-dashboard" onclick="switchTab('dashboard')" class="nav-menu-btn nav-item-active w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition text-left">
                     <div class="flex items-center gap-2.5">
                         <i class="fa-solid fa-shapes text-sm"></i>
                         <span>Dashboard</span>
                     </div>
-                </a>
+                </button>
 
-                <a href="#section-dompet" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                <button type="button" id="navBtn-dompet" onclick="switchTab('dompet')" class="nav-menu-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
                     <div class="flex items-center gap-2.5">
                         <i class="fa-solid fa-wallet text-sm text-slate-400 group-hover:text-cyan-400 transition"></i>
                         <span>Multi-Dompet</span>
                     </div>
                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400">5</span>
-                </a>
+                </button>
 
-                <a href="#section-recent-transaksi" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                <button type="button" id="navBtn-transaksi" onclick="switchTab('transaksi')" class="nav-menu-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
                     <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-arrow-right-arrow-left text-sm text-slate-400 group-hover:text-emerald-400 transition"></i>
-                        <span>Transaksi Terbaru</span>
+                        <i class="fa-solid fa-list-check text-sm text-slate-400 group-hover:text-emerald-400 transition"></i>
+                        <span>Riwayat Transaksi</span>
                     </div>
-                </a>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Tabel</span>
+                </button>
 
-                <a href="#section-chart" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                <button type="button" id="navBtn-catat" onclick="switchTab('catat')" class="nav-menu-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-pen-to-square text-sm text-slate-400 group-hover:text-pink-400 transition"></i>
+                        <span>Catat Transaksi</span>
+                    </div>
+                </button>
+
+                <button type="button" id="navBtn-chart" onclick="switchTab('chart')" class="nav-menu-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
                     <div class="flex items-center gap-2.5">
                         <i class="fa-solid fa-chart-pie text-sm text-slate-400 group-hover:text-indigo-400 transition"></i>
                         <span>Grafik & Analisis</span>
                     </div>
-                </a>
+                </button>
 
-                <a href="#section-target" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                <button type="button" id="navBtn-target" onclick="switchTab('target')" class="nav-menu-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
                     <div class="flex items-center gap-2.5">
                         <i class="fa-solid fa-bullseye text-sm text-slate-400 group-hover:text-amber-400 transition"></i>
                         <span>Target Tabungan</span>
                     </div>
                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">Impian</span>
-                </a>
+                </button>
 
-                <a href="#section-form-transaksi" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                <button type="button" id="navBtn-profil" onclick="switchTab('profil')" class="nav-menu-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
                     <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-pen-to-square text-sm text-slate-400 group-hover:text-pink-400 transition"></i>
-                        <span>Catat Transaksi</span>
+                        <i class="fa-solid fa-user-shield text-sm text-slate-400 group-hover:text-purple-400 transition"></i>
+                        <span>Profil App</span>
                     </div>
-                </a>
-
-                <a href="#data-transaksi" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
-                    <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-file-excel text-sm text-slate-400 group-hover:text-emerald-400 transition"></i>
-                        <span>Riwayat Lengkap</span>
-                    </div>
-                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">CSV</span>
-                </a>
+                </button>
 
                 <button type="button" onclick="bukaModalGantiPin(); closeMobileSidebar();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
                     <div class="flex items-center gap-2.5">
@@ -348,13 +348,13 @@
                 </button>
 
                 <!-- Quick Action Buttons Matching Screenshot -->
-                <a href="#section-form-transaksi" onclick="setJenis('PEMASUKAN', 'form')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+                <button type="button" onclick="switchTab('catat'); setJenis('PEMASUKAN', 'form')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
                     <i class="fa-solid fa-plus text-xs"></i> Catat Transaksi
-                </a>
+                </button>
 
-                <a href="#section-form-transaksi" onclick="setJenis('MUTASI', 'form')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-purple-500/40 text-purple-300 hover:text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+                <button type="button" onclick="switchTab('catat'); setJenis('MUTASI', 'form')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-purple-500/40 text-purple-300 hover:text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
                     <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i> Transfer Antar-Dompet
-                </a>
+                </button>
             </div>
         </header>
 
@@ -362,9 +362,10 @@
         <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-7 max-w-7xl mx-auto w-full">
 
             <!-- ============================================================== -->
-            <!-- ROW 1: TOTAL NET WORTH & RINGKASAN BULAN INI                   -->
+            <!-- TAB 1: DASHBOARD OVERVIEW                                      -->
             <!-- ============================================================== -->
-            <section id="dashboard-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div id="tab-dashboard" class="tab-content space-y-7">
+                <section id="dashboard-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
                 <!-- Left Card (7 cols): TOTAL NET WORTH (GABUNGAN SALDO) -->
                 <div class="lg:col-span-7 relative overflow-hidden p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl flex flex-col justify-between">
@@ -385,15 +386,15 @@
 
                     <!-- 3 Action Pills Inside the Card (Matching Screenshot) -->
                     <div class="flex flex-wrap items-center gap-2 pt-6">
-                        <a href="#section-form-transaksi" onclick="setJenis('PEMASUKAN', 'form')" class="py-2 px-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs flex items-center gap-1.5 transition">
+                        <button type="button" onclick="switchTab('catat'); setJenis('PEMASUKAN', 'form')" class="py-2 px-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs flex items-center gap-1.5 transition">
                             <i class="fa-solid fa-arrow-down-left"></i> + Pemasukan
-                        </a>
-                        <a href="#section-form-transaksi" onclick="setJenis('PENGELUARAN', 'form')" class="py-2 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-extrabold text-xs flex items-center gap-1.5 transition">
+                        </button>
+                        <button type="button" onclick="switchTab('catat'); setJenis('PENGELUARAN', 'form')" class="py-2 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-extrabold text-xs flex items-center gap-1.5 transition">
                             <i class="fa-solid fa-arrow-up-right"></i> - Pengeluaran
-                        </a>
-                        <a href="#section-form-transaksi" onclick="setJenis('MUTASI', 'form')" class="py-2 px-3.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 font-extrabold text-xs flex items-center gap-1.5 transition">
+                        </button>
+                        <button type="button" onclick="switchTab('catat'); setJenis('MUTASI', 'form')" class="py-2 px-3.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 font-extrabold text-xs flex items-center gap-1.5 transition">
                             <i class="fa-solid fa-repeat"></i> Transfer
-                        </a>
+                        </button>
                     </div>
                 </div>
 
@@ -436,11 +437,7 @@
                 </div>
 
             </section>
-
-            <!-- ============================================================== -->
-            <!-- ROW 2: DOMPET & SUMBER DANA (MULTI-WALLET VIBRANT CARDS)       -->
-            <!-- ============================================================== -->
-            <section id="section-dompet" class="space-y-4">
+                <section id="section-dompet" class="space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2">
@@ -450,7 +447,150 @@
                         <p class="text-xs text-slate-400">Kelola saldo Cash, DANA, BNI, GOPAY, dan lemari secara mandiri.</p>
                     </div>
 
-                    <button type="button" onclick="bukaModalAturSaldo()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-1.5 self-start sm:self-auto transition shadow-sm">
+                    <button type="button" onclick="switchTab('dompet')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-1.5 self-start sm:self-auto transition shadow-sm">
+                        <i class="fa-solid fa-circle-plus text-xs"></i> Atur Saldo Dompet
+                    </button>
+                </div>
+
+                <!-- 5 Colorful Vibrant Wallet Cards Matching Screenshot -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+
+                    <!-- 1. Cash (Tunai) -> Emerald Green Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-xl shadow-emerald-950/40 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">DOMPET FISIK</span>
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                            </div>
+                            <div class="text-xs font-semibold opacity-90">Cash (Tunai)</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_CASH">Rp 0</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('CASH')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('CASH')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
+                        </div>
+                    </div>
+
+                    <!-- 2. DANA -> Vibrant Blue Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-blue-600 to-cyan-700 text-white shadow-xl shadow-blue-950/40 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">0851-****-1609</span>
+                                <i class="fa-solid fa-mobile-screen"></i>
+                            </div>
+                            <div class="text-xs font-semibold opacity-90">E-Wallet DANA</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_DANA">Rp 0</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('DANA')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('DANA')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
+                        </div>
+                    </div>
+
+                    <!-- 3. Bank BNI -> Vibrant Orange/Amber Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-orange-600 to-amber-700 text-white shadow-xl shadow-orange-950/40 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">BANK UTAMA</span>
+                                <i class="fa-solid fa-building-columns"></i>
+                            </div>
+                            <div class="text-xs font-semibold opacity-90">Bank BNI</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_BNI">Rp 0</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('BNI')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('BNI')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
+                        </div>
+                    </div>
+
+                    <!-- 4. GOPAY -> Vibrant Indigo/Purple Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-800 text-white shadow-xl shadow-indigo-950/40 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">E-WALLET</span>
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div class="text-xs font-semibold opacity-90">E-Wallet GOPAY</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_GOPAY">Rp 0</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('GOPAY')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('GOPAY')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
+                        </div>
+                    </div>
+
+                    <!-- 5. Di Lemari -> Deep Purple/Slate Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-purple-900 to-slate-900 text-white shadow-xl shadow-purple-950/40 flex flex-col justify-between space-y-4 border border-purple-500/20">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">BRANKAS SIMPANAN</span>
+                                <i class="fa-solid fa-box-archive"></i>
+                            </div>
+                            <div class="text-xs font-semibold opacity-90">Di Lemari</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_LEMARI">Rp 0</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('LEMARI')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('LEMARI')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+                <section id="section-recent-transaksi" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+                <!-- Left (7 cols): TRANSAKSI TERBARU (COMPACT LIST) -->
+                <div class="lg:col-span-7 p-6 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Transaksi Terbaru
+                            </h3>
+                            <p class="text-[11px] text-slate-400">Catatan mutasi pemasukan, pengeluaran & transfer</p>
+                        </div>
+                        <button type="button" onclick="switchTab('transaksi')" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition">Lihat Semua →</button>
+                    </div>
+
+                    <!-- Dynamic Recent List -->
+                    <div id="recentTransactionsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right (5 cols): VISUALISASI ANALITIK (CHART) -->
+                <div id="section-chart" class="lg:col-span-5 p-6 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-pink-400"></i> Visualisasi Analitik
+                            </h3>
+                            <p class="text-[11px] text-slate-400" id="chartSubtitle">Perbandingan Saldo per Dompet</p>
+                        </div>
+                    </div>
+
+                    <div class="relative h-60 flex items-center justify-center">
+                        <canvas id="keuanganChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 2: MULTI-DOMPET & BRANKAS AKUN                             -->
+            <!-- ============================================================== -->
+            <div id="tab-dompet" class="tab-content hidden space-y-7">
+                <section id="section-dompet" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base font-extrabold text-white">Dompet & Sumber Dana</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Multi-Wallet</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Kelola saldo Cash, DANA, BNI, GOPAY, dan lemari secara mandiri.</p>
+                    </div>
+
+                    <button type="button" onclick="switchTab('dompet')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-1.5 self-start sm:self-auto transition shadow-sm">
                         <i class="fa-solid fa-circle-plus text-xs"></i> Atur Saldo Dompet
                     </button>
                 </div>
@@ -541,51 +681,113 @@
                 </div>
             </section>
 
-            <!-- ============================================================== -->
-            <!-- ROW 3: TRANSAKSI TERBARU & VISUALISASI ANALITIK                -->
-            <!-- ============================================================== -->
-            <section id="section-recent-transaksi" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-                <!-- Left (7 cols): TRANSAKSI TERBARU (COMPACT LIST) -->
-                <div class="lg:col-span-7 p-6 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl flex flex-col justify-between space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <!-- Brankas Akun & E-Wallet Table (Matching User Screenshot) -->
+                <div class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
                         <div>
-                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Transaksi Terbaru
+                            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-vault text-cyan-400"></i> Brankas Akun & E-Wallet
                             </h3>
-                            <p class="text-[11px] text-slate-400">Catatan mutasi pemasukan, pengeluaran & transfer</p>
+                            <p class="text-xs text-slate-400">Saldo riil di setiap rekening & cash</p>
                         </div>
-                        <a href="#data-transaksi" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition">Lihat Semua →</a>
-                    </div>
-
-                    <!-- Dynamic Recent List -->
-                    <div id="recentTransactionsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-                        <!-- Populated by JS -->
-                    </div>
-                </div>
-
-                <!-- Right (5 cols): VISUALISASI ANALITIK (CHART) -->
-                <div id="section-chart" class="lg:col-span-5 p-6 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl flex flex-col justify-between space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-chart-pie text-pink-400"></i> Visualisasi Analitik
-                            </h3>
-                            <p class="text-[11px] text-slate-400" id="chartSubtitle">Perbandingan Saldo per Dompet</p>
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold text-xs">
+                                Total Likuid: <strong id="totalSaldoLikuidTable" class="text-white ml-1">Rp 0</strong>
+                            </span>
                         </div>
                     </div>
 
-                    <div class="relative h-60 flex items-center justify-center">
-                        <canvas id="keuanganChart"></canvas>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/40">
+                        <table class="w-full text-left text-xs min-w-[380px]">
+                            <thead>
+                                <tr class="bg-slate-900/80 text-slate-400 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+                                    <th class="py-3 px-4 font-bold">Akun</th>
+                                    <th class="py-3 px-4 font-bold text-right">Saldo</th>
+                                    <th class="py-3 px-4 font-bold text-center">Atur</th>
+                                </tr>
+                            </thead>
+                            <tbody id="saldoTableBody" class="divide-y divide-slate-800/60 font-medium">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="button" onclick="switchTab('catat'); setJenis('MUTASI', 'form');"
+                            class="px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 font-bold text-xs flex items-center gap-2 transition">
+                            <i class="fa-solid fa-arrow-right-arrow-left"></i> Transfer Antar-Dompet
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 3: RIWAYAT TRANSAKSI LENGKAP                               -->
+            <!-- ============================================================== -->
+            <div id="tab-transaksi" class="tab-content hidden space-y-7">
+                <section id="data-transaksi" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-cyan-400"></i> Riwayat & Manajemen Transaksi
+                        </h2>
+                        <p class="text-xs text-slate-400">Daftar rekonsiliasi pemasukan, pengeluaran, dan transfer kas</p>
+                    </div>
+
+                    <!-- Action Tools -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                            <input type="text" id="searchInput" placeholder="Cari transaksi..." oninput="filterAndRender()"
+                                class="py-2 pl-8 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 w-44 sm:w-56 transition">
+                        </div>
+
+                        <select id="filterJenis" onchange="filterAndRender()"
+                            class="py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300 focus:outline-none focus:border-cyan-400 cursor-pointer">
+                            <option value="ALL">Semua Jenis</option>
+                            <option value="PEMASUKAN">Hanya Pemasukan</option>
+                            <option value="PENGELUARAN">Hanya Pengeluaran</option>
+                            <option value="MUTASI">Hanya Transfer</option>
+                        </select>
+
+                        <button type="button" onclick="exportToCSV()" title="Unduh CSV/Excel"
+                            class="py-2 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 hover:text-emerald-100 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+                            <i class="fa-solid fa-file-excel text-emerald-400"></i> Export CSV
+                        </button>
                     </div>
                 </div>
 
+                <!-- Table Container (NO CATEGORY COLUMN) -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/40">
+                    <table class="w-full text-left text-xs min-w-[540px]">
+                        <thead>
+                            <tr class="bg-slate-900/80 text-slate-400 border-b border-slate-800">
+                                <th class="py-3 px-4 font-bold">Tanggal</th>
+                                <th class="py-3 px-4 font-bold">Jenis</th>
+                                <th class="py-3 px-4 font-bold">Metode / Akun</th>
+                                <th class="py-3 px-4 font-bold">Keterangan</th>
+                                <th class="py-3 px-4 font-bold text-right">Nominal</th>
+                                <th class="py-3 px-4 font-bold text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaksiTableBody" class="divide-y divide-slate-800/60">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="tableEmptyState" class="hidden py-10 text-center space-y-2">
+                    <i class="fa-solid fa-receipt text-3xl text-slate-600"></i>
+                    <p class="text-xs text-slate-400 font-medium">Tidak ada transaksi ditemukan pada filter ini.</p>
+                </div>
             </section>
+            </div>
 
             <!-- ============================================================== -->
-            <!-- ROW 4: CATAT TRANSAKSI & SMART FAST PARSER (NO CATEGORY!)      -->
+            <!-- TAB 4: CATAT TRANSAKSI (MANUAL & SMART PARSER)                 -->
             <!-- ============================================================== -->
-            <section id="section-form-transaksi" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-6">
+            <div id="tab-catat" class="tab-content hidden space-y-7">
+                <section id="section-form-transaksi" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-6">
 
                 <!-- Fast Parser AI Text Input -->
                 <div class="pb-6 border-b border-slate-800">
@@ -740,11 +942,33 @@
                 </form>
 
             </section>
+            </div>
 
             <!-- ============================================================== -->
-            <!-- ROW 5: TARGET TABUNGAN & IMPIAN (WISHLIST SAVINGS)             -->
+            <!-- TAB 5: GRAFIK & ANALISIS STATISTIK                             -->
             <!-- ============================================================== -->
-            <section id="section-target" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-5">
+            <div id="tab-chart" class="tab-content hidden space-y-7">
+                <div class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-pink-400"></i> Visualisasi Analitik Finansial
+                            </h3>
+                            <p class="text-xs text-slate-400">Grafik perbandingan saldo likuid per dompet & mutasi kas</p>
+                        </div>
+                    </div>
+
+                    <div class="relative h-72 sm:h-80 flex items-center justify-center p-4">
+                        <canvas id="keuanganChartFull"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 6: TARGET TABUNGAN & IMPIAN                                -->
+            <!-- ============================================================== -->
+            <div id="tab-target" class="tab-content hidden space-y-7">
+                <section id="section-target" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-800">
                     <div>
                         <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
@@ -769,67 +993,69 @@
                     <p class="text-xs text-slate-400">Belum ada target impian yang dibuat. Klik tombol di atas untuk membuat rencana tabungan liburan atau wishlist!</p>
                 </div>
             </section>
+            </div>
 
             <!-- ============================================================== -->
-            <!-- ROW 6: RIWAYAT LENGKAP TRANSAKSI (NO CATEGORY COLUMN)          -->
+            <!-- TAB 7: PROFIL & IDENTITAS VAULT                                -->
             <!-- ============================================================== -->
-            <section id="data-transaksi" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-5">
-                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-800">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-list-check text-cyan-400"></i> Riwayat & Manajemen Transaksi
-                        </h2>
-                        <p class="text-xs text-slate-400">Daftar rekonsiliasi pemasukan, pengeluaran, dan transfer kas</p>
+            <div id="tab-profil" class="tab-content hidden space-y-7">
+                <div class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-6">
+                    <div class="flex items-center gap-4 pb-4 border-b border-slate-800">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-purple-500/30">
+                            A
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-extrabold text-white">Aditya Financial Vault</h3>
+                            <p class="text-xs text-slate-400">Arsinta Chick Alfionita • VIP Personal Vault</p>
+                        </div>
                     </div>
 
-                    <!-- Action Tools -->
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                            <input type="text" id="searchInput" placeholder="Cari transaksi..." oninput="filterAndRender()"
-                                class="py-2 pl-8 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 w-44 sm:w-56 transition">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <span class="text-xs text-slate-400 font-semibold">Tingkat Enkripsi:</span>
+                            <div class="text-sm font-extrabold text-emerald-400 mt-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved"></i> SHA-256 Cloud Shield
+                            </div>
                         </div>
 
-                        <select id="filterJenis" onchange="filterAndRender()"
-                            class="py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300 focus:outline-none focus:border-cyan-400 cursor-pointer">
-                            <option value="ALL">Semua Jenis</option>
-                            <option value="PEMASUKAN">Hanya Pemasukan</option>
-                            <option value="PENGELUARAN">Hanya Pengeluaran</option>
-                            <option value="MUTASI">Hanya Transfer</option>
-                        </select>
+                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <span class="text-xs text-slate-400 font-semibold">Durasi Auto-Lock:</span>
+                            <div class="text-sm font-extrabold text-amber-400 mt-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-stopwatch"></i> 20 Detik Auto-Lock
+                            </div>
+                        </div>
 
-                        <button type="button" onclick="exportToCSV()" title="Unduh CSV/Excel"
-                            class="py-2 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 hover:text-emerald-100 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
-                            <i class="fa-solid fa-file-excel text-emerald-400"></i> Export CSV
+                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <span class="text-xs text-slate-400 font-semibold">PIN Keamanan:</span>
+                            <div class="text-sm font-extrabold text-purple-400 mt-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-key"></i> 4-Digit Numeric PIN
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                            <span class="text-xs text-slate-400 font-semibold">Pemulihan & Ganti PIN:</span>
+                            <div class="text-sm font-extrabold text-cyan-400 mt-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-lock"></i> Master Secret Code Shield
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex flex-wrap gap-3">
+                        <button type="button" onclick="bukaModalGantiPin()"
+                            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition shadow-md shadow-amber-500/20">
+                            <i class="fa-solid fa-key"></i> Ganti PIN 4 Digit
+                        </button>
+                        <button type="button" onclick="bukaHubungi()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs flex items-center gap-2 transition">
+                            <i class="fa-solid fa-headset"></i> Hubungi Adit
+                        </button>
+                        <button type="button" onclick="handleLogout()"
+                            class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center gap-2 transition">
+                            <i class="fa-solid fa-power-off"></i> Kunci Sesi
                         </button>
                     </div>
                 </div>
-
-                <!-- Table Container (NO CATEGORY COLUMN) -->
-                <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/40">
-                    <table class="w-full text-left text-xs min-w-[540px]">
-                        <thead>
-                            <tr class="bg-slate-900/80 text-slate-400 border-b border-slate-800">
-                                <th class="py-3 px-4 font-bold">Tanggal</th>
-                                <th class="py-3 px-4 font-bold">Jenis</th>
-                                <th class="py-3 px-4 font-bold">Metode / Akun</th>
-                                <th class="py-3 px-4 font-bold">Keterangan</th>
-                                <th class="py-3 px-4 font-bold text-right">Nominal</th>
-                                <th class="py-3 px-4 font-bold text-center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="transaksiTableBody" class="divide-y divide-slate-800/60">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <div id="tableEmptyState" class="hidden py-10 text-center space-y-2">
-                    <i class="fa-solid fa-receipt text-3xl text-slate-600"></i>
-                    <p class="text-xs text-slate-400 font-medium">Tidak ada transaksi ditemukan pada filter ini.</p>
-                </div>
-            </section>
-
+            </div>
         </main>
     </div>
 
