@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ADIT FINANCIAL SUITE - LUXURY GLASSMORPISM STYLING
+   ADIT FINANCIAL SUITE - LUXURY ENTERPRISE GLASSMORPISM STYLING
    ========================================================================== */
 
 /* Custom Scrollbar */
@@ -18,6 +18,21 @@
     background: #334155;
 }
 
+/* Base Body & Touch Configuration */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: #080c15;
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
 /* Glassmorphism Card Utilities */
 .glass-panel {
     background: rgba(15, 23, 42, 0.75);
@@ -27,18 +42,27 @@
 }
 
 .glass-panel-hover {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .glass-panel-hover:hover {
-    border-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-2px);
     box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* Sidebar Active Nav Item */
+.nav-item-active {
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(168, 85, 247, 0.25));
+    border: 1px solid rgba(236, 72, 153, 0.4);
+    color: #ffffff;
+    box-shadow: 0 4px 15px -3px rgba(236, 72, 153, 0.3);
 }
 
 /* Jenis Transaksi 3-Way Toggle Buttons */
 .jenis-btn {
     color: #94a3b8;
     background: transparent;
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
 }
 .jenis-btn:hover {
     color: #f8fafc;
@@ -46,32 +70,32 @@
 }
 
 .jenis-btn.active-pemasukan {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.35));
     color: #34d399;
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    box-shadow: 0 4px 15px -3px rgba(16, 185, 129, 0.25);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    box-shadow: 0 4px 15px -3px rgba(16, 185, 129, 0.3);
 }
 
 .jenis-btn.active-pengeluaran {
-    background: linear-gradient(135deg, rgba(244, 63, 94, 0.2), rgba(225, 29, 72, 0.3));
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(225, 29, 72, 0.35));
     color: #fb7185;
-    border: 1px solid rgba(244, 63, 94, 0.4);
-    box-shadow: 0 4px 15px -3px rgba(244, 63, 94, 0.25);
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    box-shadow: 0 4px 15px -3px rgba(244, 63, 94, 0.3);
 }
 
 .jenis-btn.active-mutasi {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.3));
-    color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.4);
-    box-shadow: 0 4px 15px -3px rgba(245, 158, 11, 0.25);
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(147, 51, 234, 0.35));
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    box-shadow: 0 4px 15px -3px rgba(168, 85, 247, 0.3);
 }
 
-/* Virtual PIN Keypad Buttons - Instant Hardware-Accelerated Zero Lag */
+/* Virtual 4-PIN Keypad Buttons - Instant Hardware-Accelerated Zero Lag */
 .pin-key {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.875rem 0.5rem;
+    padding: 0.85rem 0.5rem;
     border-radius: 1rem;
     background: #1e293b;
     border: 1px solid #334155;
@@ -96,16 +120,16 @@
     color: #ffffff !important;
 }
 
-/* Chart Mode Switcher */
-.chart-switch-btn.active {
-    background: #06b6d4;
-    color: #020617;
-    box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+/* Touch-friendly keypad adjustment on mobile */
+@media (max-width: 640px) {
+    .pin-key {
+        padding: 0.75rem 0.5rem;
+        font-size: 1rem;
+        border-radius: 0.875rem;
+    }
 }
 
-/* ==========================================================================
-   STEALTH MODE (PRIVACY MASKING)
-   ========================================================================== */
+/* Stealth Mode (Privacy Masking) */
 body.stealth-active .money-value,
 body.stealth-active .saldo-value,
 body.stealth-active .table-nominal,
@@ -127,18 +151,14 @@ body.stealth-active .target-nominal-value:hover {
     transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Badge Styles */
-.badge-category {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.2rem 0.5rem;
-    border-radius: 0.5rem;
-    font-size: 0.7rem;
-    font-weight: 600;
-    background: rgba(99, 102, 241, 0.12);
-    border: 1px solid rgba(99, 102, 241, 0.3);
-    color: #a5b4fc;
+/* Smooth Touch Scrolling */
+.overflow-x-auto, .overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Subtle Glowing Borders on Active Focus */
+input:focus, select:focus, textarea:focus {
+    box-shadow: 0 0 15px -3px rgba(6, 182, 212, 0.25);
 }
 
 /* SweetAlert2 Theme Adjustments */
@@ -174,34 +194,4 @@ body.stealth-active .target-nominal-value:hover {
     font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: 0.8rem !important;
     padding: 0.625rem 1.25rem !important;
-}
-
-/* ==========================================================================
-   MOBILE & LAPTOP RESPONSIVE LUXURY ENHANCEMENTS
-   ========================================================================== */
-* {
-    -webkit-tap-highlight-color: transparent;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-/* Touch-friendly keypad adjustment on mobile */
-@media (max-width: 640px) {
-    .pin-key {
-        padding: 0.75rem 0.5rem;
-        font-size: 1rem;
-        border-radius: 0.875rem;
-    }
-}
-
-/* Smooth Touch Scrolling */
-.overflow-x-auto, .overflow-y-auto {
-    -webkit-overflow-scrolling: touch;
-}
-
-/* Subtle Glowing Borders on Active Focus */
-input:focus, select:focus, textarea:focus {
-    box-shadow: 0 0 15px -3px rgba(6, 182, 212, 0.25);
 }

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>💎 Adit Financial Suite - Smart Luxury Dashboard</title>
+    <title>💎 Adit Financial Suite - Smart Luxury Personal Vault</title>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- Tailwind CSS CDN with Custom Theme Config -->
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -26,13 +26,10 @@
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                     },
                     colors: {
-                        darkBg: '#090d16',
-                        glassCard: 'rgba(15, 23, 42, 0.75)',
+                        darkBg: '#080c15',
+                        sidebarBg: '#0c101c',
+                        cardBg: '#111726',
                         glassBorder: 'rgba(255, 255, 255, 0.08)',
-                        brandGold: '#f59e0b',
-                        emeraldAccent: '#10b981',
-                        roseAccent: '#f43f5e',
-                        cyanAccent: '#06b6d4',
                     }
                 }
             }
@@ -54,23 +51,22 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body
-    class="bg-[#090d16] text-slate-100 min-h-screen font-sans antialiased selection:bg-cyan-500 selection:text-white relative overflow-x-hidden">
+<body class="bg-[#080c15] text-slate-100 min-h-screen font-sans antialiased selection:bg-cyan-500 selection:text-white relative overflow-x-hidden flex flex-col lg:flex-row">
 
     <!-- Ambient Glowing Background Spheres -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div class="absolute -top-40 -left-40 w-96 h-96 bg-emerald-600/15 rounded-full blur-[128px]"></div>
-        <div class="absolute top-1/3 -right-40 w-96 h-96 bg-cyan-600/15 rounded-full blur-[128px]"></div>
-        <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-indigo-600/15 rounded-full blur-[128px]"></div>
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-purple-600/10 rounded-full blur-[128px]"></div>
+        <div class="absolute top-1/3 -right-40 w-96 h-96 bg-cyan-600/10 rounded-full blur-[128px]"></div>
+        <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-emerald-600/10 rounded-full blur-[128px]"></div>
     </div>
 
     <!-- ============================================================== -->
     <!-- MODAL KODE RAHASIA PEMULIHAN (WAKTU HABIS 00:00)               -->
     <!-- ============================================================== -->
     <div id="modalSecretCode"
-        class="fixed inset-0 z-[10000] hidden items-center justify-center bg-slate-950/90 backdrop-blur-2xl p-4">
+        class="fixed inset-0 z-[10000] hidden items-center justify-center bg-[#070b14]/95 p-4">
         <div
-            class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-amber-500/40 shadow-2xl backdrop-blur-3xl text-center">
+            class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-[#0e1626] border border-amber-500/40 shadow-2xl text-center max-h-[90vh] overflow-y-auto">
             <div
                 class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
                 <i class="fa-solid fa-shield-cat text-2xl"></i>
@@ -80,7 +76,7 @@
             
             <form id="secretCodeForm" onsubmit="handleSecretCodeSubmit(event)" class="space-y-4">
                 <div class="relative">
-                    <input type="password" id="secretCodeInput" required placeholder="Masukkan Kode Rahasia"
+                    <input type="password" id="secretCodeInput" required placeholder="Masukkan Kode Rahasia Pemilik"
                         autocomplete="off"
                         class="w-full py-3 px-4 text-center text-sm font-bold rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 transition">
                     <button type="button" onclick="toggleSecretCodeVisibility()"
@@ -101,12 +97,12 @@
     </div>
 
     <!-- ============================================================== -->
-    <!-- HIGH-SECURITY AUTH & LOCK OVERLAY (MODAL PIN ELEGAN MAX 10 KAR)-->
+    <!-- HIGH-SECURITY 4-PIN AUTH OVERLAY (ZERO-LAG & INSTANT TOUCH)    -->
     <!-- ============================================================== -->
     <div id="authOverlay"
         class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#070b14]/95 transition-opacity duration-300">
         <div
-            class="relative w-full max-w-md mx-4 p-7 sm:p-8 rounded-3xl bg-[#0e1626] border border-slate-700/80 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95)] text-center">
+            class="relative w-full max-w-sm mx-4 p-7 sm:p-8 rounded-3xl bg-[#0e1626] border border-slate-700/80 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95)] text-center">
 
             <!-- Shield Icon Badge -->
             <div
@@ -115,7 +111,7 @@
             </div>
 
             <h2 class="text-2xl font-extrabold tracking-tight text-white mb-1">Keamanan Finansial</h2>
-            <p id="authSubtitle" class="text-xs text-slate-400 mb-5">Masukkan PIN Rahasia (Maksimal 10 Karakter)</p>
+            <p id="authSubtitle" class="text-xs text-slate-400 mb-5">Masukkan PIN Akses (4 Digit)</p>
 
             <!-- Brute Force Shield Alert Banner -->
             <div id="bruteForceAlert"
@@ -125,11 +121,11 @@
                 <div class="mt-1 font-mono text-sm text-rose-200" id="bruteForceTimer">Tunggu 30s</div>
             </div>
 
-            <!-- PIN Form (Max 10 Karakter) -->
+            <!-- PIN Form (Strictly 4 Digits) -->
             <form id="authPinForm" onsubmit="handlePinSubmit(event)">
                 <div class="relative mb-5">
-                    <input type="password" id="authPinInput" maxlength="10" autocomplete="off" placeholder="••••••••••"
-                        class="w-full py-3.5 px-4 text-center tracking-[0.35em] text-xl font-bold rounded-2xl bg-slate-800 border border-slate-700 text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 shadow-inner">
+                    <input type="password" id="authPinInput" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" autocomplete="off" placeholder="••••"
+                        class="w-full py-3 px-4 text-center tracking-[0.6em] text-2xl font-bold rounded-2xl bg-slate-800 border border-slate-700 text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 shadow-inner">
                     <button type="button" onclick="togglePinVisibility()"
                         class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-400 transition-colors">
                         <i id="pinEyeIcon" class="fa-solid fa-eye text-sm"></i>
@@ -137,13 +133,13 @@
                 </div>
 
                 <!-- Attempt Badges -->
-                <div class="flex items-center justify-between text-xs text-slate-400 mb-5 px-1">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-4 px-1">
                     <span>Percobaan tersisa:</span>
                     <span id="attemptsBadge" class="font-semibold text-emerald-400">3 / 3</span>
                 </div>
 
                 <!-- Numpad Virtual (Touch-Friendly, Zero-Lag) -->
-                <div class="grid grid-cols-3 gap-2.5 mb-6">
+                <div class="grid grid-cols-3 gap-2.5 mb-5">
                     <button type="button" onmousedown="event.preventDefault()" onclick="appendPin('1')" class="pin-key">1</button>
                     <button type="button" onmousedown="event.preventDefault()" onclick="appendPin('2')" class="pin-key">2</button>
                     <button type="button" onmousedown="event.preventDefault()" onclick="appendPin('3')" class="pin-key">3</button>
@@ -167,214 +163,594 @@
                 </button>
             </form>
 
-            <div class="mt-5 flex items-center justify-center">
+            <div class="mt-4 flex items-center justify-center">
                 <button type="button" onclick="bukaModalSecretCodeDariPin()"
                     class="text-xs text-amber-400 hover:text-amber-300 font-semibold transition">
                     <i class="fa-solid fa-shield-halved mr-1"></i> Gunakan Kode Rahasia Pemulihan
                 </button>
             </div>
 
-            <div class="mt-4 text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
+            <div class="mt-3 text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-fingerprint text-slate-400"></i>
-                <span>Enkripsi SHA-256 • Maks 10 Karakter • Auto-Lock 20 Detik</span>
+                <span>Enkripsi SHA-256 • 4 Digit PIN • Auto-Lock 20s</span>
             </div>
         </div>
     </div>
 
-        <!-- ============================================================== -->
-        <!-- APP HEADER (SOLID LUXURY NAVBAR - NO OVERLAP)                  -->
-        <!-- ============================================================== -->
-        <header class="w-full bg-[#090d16] border-b border-slate-800 shadow-2xl sticky top-0 z-40">
-            <div
-                class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- ============================================================== -->
+    <!-- MOBILE TOP BAR (WITH SIDEBAR TOGGLE)                           -->
+    <!-- ============================================================== -->
+    <div class="lg:hidden w-full bg-[#0c101c] border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+        <div class="flex items-center gap-2.5">
+            <button type="button" onclick="toggleMobileSidebar()" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 flex items-center justify-center active:scale-95 transition">
+                <i class="fa-solid fa-bars text-sm"></i>
+            </button>
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-pink-500 to-purple-600 p-0.5">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-pink-400">
+                        <i class="fa-solid fa-wallet text-xs"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-xs font-extrabold text-white leading-tight">Adit Financial</h1>
+                    <span class="text-[10px] text-emerald-400 font-bold">Personal Vault</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <!-- Countdown badge mobile -->
+            <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-900 border border-amber-500/30 text-[11px] font-mono font-bold text-amber-400">
+                <i class="fa-solid fa-stopwatch text-xs"></i>
+                <span id="sessionCountdownDisplayMobile">00:20</span>
+            </div>
+            <!-- Stealth toggle mobile -->
+            <button type="button" onclick="toggleStealthMode()" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 flex items-center justify-center">
+                <i class="fa-solid fa-eye-slash text-xs"></i>
+            </button>
+        </div>
+    </div>
 
-                <!-- Brand & Security Status -->
+    <!-- Mobile Sidebar Backdrop Overlay -->
+    <div id="sidebarBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity duration-300"></div>
+
+    <!-- ============================================================== -->
+    <!-- LEFT SIDEBAR NAVIGATION (FIXED ON LAPTOP, DRAWER ON MOBILE)    -->
+    <!-- ============================================================== -->
+    <aside id="sidebarNav" class="fixed top-0 bottom-0 left-0 w-64 bg-[#0c101c] border-r border-slate-800/80 p-5 flex flex-col justify-between z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out lg:sticky lg:h-screen lg:shrink-0">
+        
+        <!-- Sidebar Top: Brand & Close Button (Mobile) -->
+        <div>
+            <div class="flex items-center justify-between pb-5 mb-5 border-b border-slate-800">
                 <div class="flex items-center gap-3">
-                    <div
-                        class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-cyan-500 p-0.5 shadow-lg shadow-amber-500/20">
-                        <div
-                            class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-amber-400">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-indigo-500 p-0.5 shadow-lg shadow-pink-500/20">
+                        <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-pink-400">
                             <i class="fa-solid fa-crown text-base"></i>
                         </div>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="font-extrabold text-base sm:text-lg text-white tracking-tight">Adit Financial Suite</h1>
-                            <span
-                                class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/10 border border-amber-500/30 text-amber-400">PRO VIP</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Brankas Aktif • Auto-Lock 20s • PIN Max 10 Karakter</span>
-                        </div>
+                        <h2 class="font-extrabold text-sm text-white tracking-tight">Adit Financial</h2>
+                        <p class="text-[10px] text-pink-400 font-bold uppercase tracking-wider">Personal Vault</p>
                     </div>
                 </div>
+                <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
 
-                <!-- Action Controls (Live Countdown, Stealth Mode, Ganti PIN, Hubungi, Logout) -->
-                <div class="flex items-center flex-wrap gap-2">
-                    
-                    <!-- Live 20-Second Countdown Badge -->
-                    <div id="sessionTimerBadge"
-                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30 text-xs font-mono font-bold text-amber-400 shadow-sm transition-all"
-                        title="Sesi aktif akan otomatis terkunci saat 00:00 jika tidak ada aktivitas">
-                        <i class="fa-solid fa-stopwatch text-amber-400"></i>
-                        <span class="text-[11px] text-slate-400 hidden sm:inline font-sans font-semibold">Auto-Lock:</span>
-                        <span id="sessionCountdownDisplay">00:20</span>
+            <!-- Nav Links List -->
+            <nav class="space-y-1.5">
+                <a href="#dashboard-overview" onclick="closeMobileSidebar()" class="nav-item-active flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-shapes text-sm"></i>
+                        <span>Dashboard</span>
                     </div>
+                </a>
 
-                    <!-- Stealth Mode Toggle (Privacy Mask) -->
-                    <button type="button" id="stealthBtn" onclick="toggleStealthMode()"
-                        title="Sembunyikan / Tampilkan Nominal Saldo (Stealth Mode)"
-                        class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition flex items-center gap-1.5 text-xs font-semibold shadow-sm">
-                        <i id="stealthIcon" class="fa-solid fa-eye-slash text-cyan-400"></i>
-                        <span class="hidden sm:inline">Stealth Mode</span>
-                    </button>
+                <a href="#section-dompet" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-wallet text-sm text-slate-400 group-hover:text-cyan-400 transition"></i>
+                        <span>Multi-Dompet</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400">5</span>
+                </a>
 
-                    <!-- Ganti PIN Modal Button -->
-                    <button type="button" onclick="bukaModalGantiPin()"
-                        title="Ganti PIN Keamanan (Perlu Kode Rahasia)"
-                        class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition flex items-center gap-1.5 text-xs font-semibold shadow-sm">
-                        <i class="fa-solid fa-key text-amber-400"></i>
-                        <span class="hidden sm:inline">Ganti PIN</span>
-                    </button>
+                <a href="#section-recent-transaksi" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-arrow-right-arrow-left text-sm text-slate-400 group-hover:text-emerald-400 transition"></i>
+                        <span>Transaksi Terbaru</span>
+                    </div>
+                </a>
 
-                    <!-- Hubungi Adit Modal -->
-                    <button type="button" onclick="bukaHubungi()" title="Hubungi Adit"
-                        class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition flex items-center gap-1.5 text-xs font-semibold shadow-sm">
-                        <i class="fa-solid fa-headset text-indigo-400"></i>
-                        <span class="hidden sm:inline">Hubungi</span>
-                    </button>
+                <a href="#section-chart" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-chart-pie text-sm text-slate-400 group-hover:text-indigo-400 transition"></i>
+                        <span>Grafik & Analisis</span>
+                    </div>
+                </a>
 
-                    <!-- Logout Button -->
-                    <button type="button" onclick="handleLogout()" title="Kunci Sesi"
-                        class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 hover:text-rose-100 transition flex items-center gap-1.5 text-xs font-semibold shadow-sm">
-                        <i class="fa-solid fa-power-off text-rose-400"></i>
-                        <span class="hidden sm:inline">Kunci</span>
-                    </button>
+                <a href="#section-target" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-bullseye text-sm text-slate-400 group-hover:text-amber-400 transition"></i>
+                        <span>Target Tabungan</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">Impian</span>
+                </a>
+
+                <a href="#section-form-transaksi" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-pen-to-square text-sm text-slate-400 group-hover:text-pink-400 transition"></i>
+                        <span>Catat Transaksi</span>
+                    </div>
+                </a>
+
+                <a href="#data-transaksi" onclick="closeMobileSidebar()" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-file-excel text-sm text-slate-400 group-hover:text-emerald-400 transition"></i>
+                        <span>Riwayat Lengkap</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">CSV</span>
+                </a>
+
+                <button type="button" onclick="bukaModalGantiPin(); closeMobileSidebar();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-shield-halved text-sm text-slate-400 group-hover:text-amber-400 transition"></i>
+                        <span>Keamanan & PIN</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/30">4-PIN</span>
+                </button>
+
+                <button type="button" onclick="bukaHubungi(); closeMobileSidebar();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-headset text-sm text-slate-400 group-hover:text-cyan-400 transition"></i>
+                        <span>Hubungi Adit</span>
+                    </div>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Bottom: Lock Dashboard Button -->
+        <div class="pt-4 border-t border-slate-800/80 space-y-2">
+            <button type="button" onclick="handleLogout()" class="w-full py-2.5 px-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 hover:text-rose-100 font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                <i class="fa-solid fa-power-off"></i> Kunci Dashboard
+            </button>
+        </div>
+    </aside>
+
+    <!-- ============================================================== -->
+    <!-- MAIN WORKSPACE CONTENT                                         -->
+    <!-- ============================================================== -->
+    <div class="flex-1 min-w-0 max-w-full z-10 flex flex-col">
+
+        <!-- Top Desktop Workspace Bar -->
+        <header class="w-full bg-[#080c15] border-b border-slate-800/60 px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <p class="text-xs text-slate-400">Selamat datang kembali,</p>
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Aditya Personal Vault</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Personal Vault</span>
                 </div>
+            </div>
+
+            <!-- Top Right Action Controls -->
+            <div class="flex items-center flex-wrap gap-2.5">
+                <!-- Auto-Lock Countdown Badge -->
+                <div id="sessionTimerBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30 text-xs font-mono font-bold text-amber-400 shadow-sm" title="Sesi aktif akan otomatis terkunci saat 00:00 jika tidak ada aktivitas">
+                    <i class="fa-solid fa-stopwatch text-amber-400"></i>
+                    <span class="text-[11px] text-slate-400 hidden sm:inline font-sans font-semibold">Auto-Lock:</span>
+                    <span id="sessionCountdownDisplay">00:20</span>
+                </div>
+
+                <!-- Stealth Mode Toggle -->
+                <button type="button" id="stealthBtn" onclick="toggleStealthMode()" title="Sembunyikan / Tampilkan Nominal Saldo (Stealth Mode)"
+                    class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition flex items-center gap-1.5 text-xs font-semibold shadow-sm">
+                    <i id="stealthIcon" class="fa-solid fa-eye-slash text-cyan-400"></i>
+                    <span class="hidden sm:inline">Stealth Mode</span>
+                </button>
+
+                <!-- Quick Action Buttons Matching Screenshot -->
+                <a href="#section-form-transaksi" onclick="setJenis('PEMASUKAN', 'form')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+                    <i class="fa-solid fa-plus text-xs"></i> Catat Transaksi
+                </a>
+
+                <a href="#section-form-transaksi" onclick="setJenis('MUTASI', 'form')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-purple-500/40 text-purple-300 hover:text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+                    <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i> Transfer Antar-Dompet
+                </a>
             </div>
         </header>
 
-        <!-- ============================================================== -->
-        <!-- MAIN CONTENT CONTAINER                                         -->
-        <!-- ============================================================== -->
-        <main class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 space-y-8 z-10">
+        <!-- Main Workspace Body -->
+        <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-7 max-w-7xl mx-auto w-full">
 
-            <!-- SECTION 1: RINGKASAN SALDO & FINANSIAL (LUXURY GLASS CARDS) -->
-            <section id="ringkasan-dashboard" class="space-y-4">
+            <!-- ============================================================== -->
+            <!-- ROW 1: TOTAL NET WORTH & RINGKASAN BULAN INI                   -->
+            <!-- ============================================================== -->
+            <section id="dashboard-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <!-- Left Card (7 cols): TOTAL NET WORTH (GABUNGAN SALDO) -->
+                <div class="lg:col-span-7 relative overflow-hidden p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl flex flex-col justify-between">
                     <div>
-                        <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-wallet text-cyan-400"></i> Ringkasan Finansial Realtime
-                        </h2>
-                        <p class="text-xs text-slate-400">Laporan likuiditas dan neraca kas terkini</p>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold tracking-wider uppercase text-cyan-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-vault"></i> TOTAL NET WORTH (GABUNGAN SALDO)
+                            </span>
+                            <button type="button" onclick="toggleStealthMode()" title="Toggle Privasi" class="text-slate-400 hover:text-cyan-400 transition">
+                                <i class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight money-value" id="totalSaldoGabungan">
+                            Rp 0
+                        </div>
+                        <p class="mt-2 text-xs text-slate-400">Akumulasi saldo real-time dari seluruh dompet aktif.</p>
                     </div>
 
-                    <!-- Filter Periode Dropdown -->
-                    <div
-                        class="flex items-center gap-2 self-start sm:self-auto bg-slate-900/90 border border-slate-700/80 rounded-2xl px-3.5 py-1.5 shadow-sm">
-                        <i class="fa-regular fa-calendar text-cyan-400 text-xs"></i>
-                        <label for="filter-periode-ringkasan"
-                            class="text-xs font-semibold text-slate-300">Periode:</label>
-                        <select id="filter-periode-ringkasan" onchange="filterAndRender()"
-                            class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer">
-                        </select>
+                    <!-- 3 Action Pills Inside the Card (Matching Screenshot) -->
+                    <div class="flex flex-wrap items-center gap-2 pt-6">
+                        <a href="#section-form-transaksi" onclick="setJenis('PEMASUKAN', 'form')" class="py-2 px-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-arrow-down-left"></i> + Pemasukan
+                        </a>
+                        <a href="#section-form-transaksi" onclick="setJenis('PENGELUARAN', 'form')" class="py-2 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-extrabold text-xs flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-arrow-up-right"></i> - Pengeluaran
+                        </a>
+                        <a href="#section-form-transaksi" onclick="setJenis('MUTASI', 'form')" class="py-2 px-3.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 font-extrabold text-xs flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-repeat"></i> Transfer
+                        </a>
                     </div>
                 </div>
 
-                <!-- Top 3 Luxury Metric Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Right Card (5 cols): RINGKASAN BULAN INI -->
+                <div class="lg:col-span-5 p-6 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold tracking-wider uppercase text-purple-300 flex items-center gap-1.5">
+                            <i class="fa-regular fa-calendar-check"></i> RINGKASAN BULAN INI
+                        </span>
+                        <select id="filter-periode-ringkasan" onchange="filterAndRender()"
+                            class="bg-slate-900 border border-slate-700 text-xs font-bold text-white rounded-xl px-2.5 py-1 focus:outline-none cursor-pointer">
+                        </select>
+                    </div>
 
-                    <!-- Card 1: TOTAL SALDO LIKUID (Combined Accounts) -->
-                    <div
-                        class="relative overflow-hidden p-6 rounded-3xl bg-slate-900/80 border border-cyan-500/30 shadow-[0_10px_30px_-10px_rgba(6,182,212,0.15)] backdrop-blur-xl">
-                        <div
-                            class="absolute -right-8 -bottom-8 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none">
-                        </div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span
-                                class="text-xs font-bold tracking-wider uppercase text-cyan-400 flex items-center gap-1.5">
-                                <i class="fa-solid fa-vault"></i> Total Saldo Likuid
-                            </span>
-                            <div
-                                class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-                                <i class="fa-solid fa-scale-balanced text-sm"></i>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Box Pemasukan -->
+                        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-emerald-500/20">
+                            <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
+                                <i class="fa-solid fa-arrow-trend-up text-emerald-400"></i>
+                                <span>Pemasukan</span>
                             </div>
+                            <div class="text-lg font-extrabold text-emerald-400 money-value" id="totalPemasukan">+Rp 0</div>
                         </div>
-                        <div class="text-3xl font-extrabold text-white tracking-tight money-value"
-                            id="totalSaldoGabungan">Rp 0</div>
-                        <div class="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
-                            <i class="fa-solid fa-layer-group text-slate-500"></i>
-                            <span>Akumulasi 5 Akun (Cash, Lemari, BNI, DANA, GOPAY)</span>
+
+                        <!-- Box Pengeluaran -->
+                        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-rose-500/20">
+                            <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
+                                <i class="fa-solid fa-arrow-trend-down text-rose-400"></i>
+                                <span>Pengeluaran</span>
+                            </div>
+                            <div class="text-lg font-extrabold text-rose-400 money-value" id="totalPengeluaran">-Rp 0</div>
                         </div>
                     </div>
 
-                    <!-- Card 2: TOTAL PEMASUKAN -->
-                    <div
-                        class="relative overflow-hidden p-6 rounded-3xl bg-slate-900/80 border border-emerald-500/30 shadow-[0_10px_30px_-10px_rgba(16,185,129,0.15)] backdrop-blur-xl">
-                        <div
-                            class="absolute -right-8 -bottom-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none">
+                    <!-- Saving Rate / Sisa Info -->
+                    <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400" id="savingRateContainer">
+                        <span>Saving Rate / Sisa:</span>
+                        <strong class="text-emerald-400 font-extrabold text-sm" id="savingRateInfo">100%</strong>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ============================================================== -->
+            <!-- ROW 2: DOMPET & SUMBER DANA (MULTI-WALLET VIBRANT CARDS)       -->
+            <!-- ============================================================== -->
+            <section id="section-dompet" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base font-extrabold text-white">Dompet & Sumber Dana</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Multi-Wallet</span>
                         </div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span
-                                class="text-xs font-bold tracking-wider uppercase text-emerald-400 flex items-center gap-1.5">
-                                <i class="fa-solid fa-circle-arrow-down"></i> Total Pemasukan
-                            </span>
-                            <div
-                                class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                                <i class="fa-solid fa-arrow-down text-sm"></i>
+                        <p class="text-xs text-slate-400">Kelola saldo Cash, DANA, BNI, GOPAY, dan lemari secara mandiri.</p>
+                    </div>
+
+                    <button type="button" onclick="bukaModalAturSaldo()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-1.5 self-start sm:self-auto transition shadow-sm">
+                        <i class="fa-solid fa-circle-plus text-xs"></i> Atur Saldo Dompet
+                    </button>
+                </div>
+
+                <!-- 5 Colorful Vibrant Wallet Cards Matching Screenshot -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+
+                    <!-- 1. Cash (Tunai) -> Emerald Green Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-xl shadow-emerald-950/40 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">DOMPET FISIK</span>
+                                <i class="fa-solid fa-money-bill-wave"></i>
                             </div>
+                            <div class="text-xs font-semibold opacity-90">Cash (Tunai)</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_CASH">Rp 0</div>
                         </div>
-                        <div class="text-3xl font-extrabold text-emerald-400 tracking-tight money-value"
-                            id="totalPemasukan">Rp 0</div>
-                        <div class="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
-                            <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                            <span>Uang masuk periode terpilih</span>
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('CASH')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('CASH')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
                         </div>
                     </div>
 
-                    <!-- Card 3: TOTAL PENGELUARAN & HEALTH GAUGE -->
-                    <div
-                        class="relative overflow-hidden p-6 rounded-3xl bg-slate-900/80 border border-rose-500/30 shadow-[0_10px_30px_-10px_rgba(244,63,94,0.15)] backdrop-blur-xl">
-                        <div
-                            class="absolute -right-8 -bottom-8 w-32 h-32 bg-rose-500/10 rounded-full blur-2xl pointer-events-none">
-                        </div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span
-                                class="text-xs font-bold tracking-wider uppercase text-rose-400 flex items-center gap-1.5">
-                                <i class="fa-solid fa-circle-arrow-up"></i> Total Pengeluaran
-                            </span>
-                            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 font-extrabold text-xs"
-                                id="persentasePengeluaranBadge">
-                                <span id="persentasePengeluaran">0.00%</span>
+                    <!-- 2. DANA -> Vibrant Blue Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-blue-600 to-cyan-700 text-white shadow-xl shadow-blue-950/40 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">0851-****-1609</span>
+                                <i class="fa-solid fa-mobile-screen"></i>
                             </div>
+                            <div class="text-xs font-semibold opacity-90">E-Wallet DANA</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_DANA">Rp 0</div>
                         </div>
-                        <div class="text-3xl font-extrabold text-rose-400 tracking-tight money-value"
-                            id="totalPengeluaran">Rp 0</div>
-                        <div class="mt-2 text-[11px] text-slate-400 truncate" id="spending-limit-info">
-                            Rasio pemakaian anggaran
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('DANA')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('DANA')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
                         </div>
-                        <div id="warning-ratio" class="hidden mt-1 text-[11px] font-bold text-amber-400"></div>
+                    </div>
+
+                    <!-- 3. Bank BNI -> Vibrant Orange/Amber Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-orange-600 to-amber-700 text-white shadow-xl shadow-orange-950/40 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">BANK UTAMA</span>
+                                <i class="fa-solid fa-building-columns"></i>
+                            </div>
+                            <div class="text-xs font-semibold opacity-90">Bank BNI</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_BNI">Rp 0</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('BNI')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('BNI')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
+                        </div>
+                    </div>
+
+                    <!-- 4. GOPAY -> Vibrant Indigo/Purple Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-800 text-white shadow-xl shadow-indigo-950/40 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">E-WALLET</span>
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div class="text-xs font-semibold opacity-90">E-Wallet GOPAY</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_GOPAY">Rp 0</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('GOPAY')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('GOPAY')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
+                        </div>
+                    </div>
+
+                    <!-- 5. Di Lemari -> Deep Purple/Slate Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-purple-900 to-slate-900 text-white shadow-xl shadow-purple-950/40 flex flex-col justify-between space-y-4 border border-purple-500/20">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
+                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">BRANKAS SIMPANAN</span>
+                                <i class="fa-solid fa-box-archive"></i>
+                            </div>
+                            <div class="text-xs font-semibold opacity-90">Di Lemari</div>
+                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_LEMARI">Rp 0</div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                            <button type="button" onclick="editSingleSaldo('LEMARI')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
+                            <a href="#section-form-transaksi" onclick="quickTransferFrom('LEMARI')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
+                        </div>
                     </div>
 
                 </div>
             </section>
 
             <!-- ============================================================== -->
-            <!-- SECTION BARU: TARGET TABUNGAN & IMPIAN (WISHLIST SAVINGS)     -->
-            <!-- SECTION: TARGET TABUNGAN & IMPIAN (WISHLIST SAVINGS)           -->
+            <!-- ROW 3: TRANSAKSI TERBARU & VISUALISASI ANALITIK                -->
             <!-- ============================================================== -->
-            <section id="section-target"
-                class="p-6 sm:p-7 rounded-3xl bg-slate-900/70 border border-slate-800 backdrop-blur-2xl shadow-xl space-y-5">
-                <div
-                    class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-800">
+            <section id="section-recent-transaksi" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+                <!-- Left (7 cols): TRANSAKSI TERBARU (COMPACT LIST) -->
+                <div class="lg:col-span-7 p-6 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Transaksi Terbaru
+                            </h3>
+                            <p class="text-[11px] text-slate-400">Catatan mutasi pemasukan, pengeluaran & transfer</p>
+                        </div>
+                        <a href="#data-transaksi" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition">Lihat Semua →</a>
+                    </div>
+
+                    <!-- Dynamic Recent List -->
+                    <div id="recentTransactionsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right (5 cols): VISUALISASI ANALITIK (CHART) -->
+                <div id="section-chart" class="lg:col-span-5 p-6 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-pink-400"></i> Visualisasi Analitik
+                            </h3>
+                            <p class="text-[11px] text-slate-400" id="chartSubtitle">Perbandingan Saldo per Dompet</p>
+                        </div>
+                    </div>
+
+                    <div class="relative h-60 flex items-center justify-center">
+                        <canvas id="keuanganChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ============================================================== -->
+            <!-- ROW 4: CATAT TRANSAKSI & SMART FAST PARSER (NO CATEGORY!)      -->
+            <!-- ============================================================== -->
+            <section id="section-form-transaksi" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-6">
+
+                <!-- Fast Parser AI Text Input -->
+                <div class="pb-6 border-b border-slate-800">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Smart Fast Parser
+                        </h3>
+                        <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Multi-Line</span>
+                    </div>
+
+                    <div class="relative">
+                        <textarea id="quickInput" rows="2" oninput="handleQuickInput()" onkeydown="handleQuickKey(event)"
+                            placeholder="Contoh:&#10;+gaji bni 5jt (Pemasukan)&#10;-bensin 50k cash (Pengeluaran)&#10;mutasi bni dana 250k (Transfer)"
+                            class="w-full py-3 px-4 pr-12 rounded-2xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition shadow-inner resize-none"></textarea>
+                        <button type="button" onclick="submitQuickInput()" title="Simpan Langsung"
+                            class="absolute right-3 bottom-3 w-8 h-8 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center transition shadow-md shadow-amber-500/20">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Parsing Preview List -->
+                    <div id="quickPreview" class="hidden mt-4 p-4 rounded-2xl bg-slate-950 border border-amber-500/30">
+                        <div class="flex items-center justify-between mb-2 text-xs font-bold text-amber-400">
+                            <span><i class="fa-solid fa-eye mr-1"></i> Terdeteksi (<span id="quickCount">0</span> Item):</span>
+                        </div>
+                        <div id="quickPreviewList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+                        <button type="button" id="btnQuickSubmit" onclick="submitQuickInput()"
+                            class="w-full mt-3 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-bolt"></i> Simpan Transaksi Otomatis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Manual Transaksi (NO CATEGORY FIELD) -->
+                <form id="transaksiForm" class="space-y-5">
+                    <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-pen-nib text-cyan-400"></i> Formulir Transaksi Manual
+                    </h3>
+
+                    <!-- 3-Way Switcher -->
                     <div>
-                        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-950 border border-slate-800">
+                            <button type="button" id="formBtnPemasukan" onclick="setJenis('PEMASUKAN', 'form')"
+                                class="jenis-btn active-pemasukan py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 sm:gap-1.5 transition-all">
+                                <i class="fa-solid fa-circle-arrow-down"></i> <span>Pemasukan</span>
+                            </button>
+                            <button type="button" id="formBtnPengeluaran" onclick="setJenis('PENGELUARAN', 'form')"
+                                class="jenis-btn py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 sm:gap-1.5 transition-all">
+                                <i class="fa-solid fa-circle-arrow-up"></i> <span>Pengeluaran</span>
+                            </button>
+                            <button type="button" id="formBtnMutasi" onclick="setJenis('MUTASI', 'form')"
+                                class="jenis-btn py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 sm:gap-1.5 transition-all">
+                                <i class="fa-solid fa-right-left"></i> <span>Transfer</span>
+                            </button>
+                            <input type="hidden" id="jenis" value="PEMASUKAN" required>
+                        </div>
+                    </div>
+
+                    <!-- Tanggal -->
+                    <div>
+                        <label for="tanggal" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            <i class="fa-regular fa-calendar text-cyan-400 mr-1"></i> Tanggal
+                        </label>
+                        <input type="date" id="tanggal" required
+                            class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 transition">
+                    </div>
+
+                    <!-- Regular Akun Container -->
+                    <div id="regularMetodeContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="metode" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                <i class="fa-solid fa-credit-card text-emerald-400 mr-1"></i> Metode Pembayaran
+                            </label>
+                            <select id="metode" onchange="toggleSubMetode()" required
+                                class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 transition cursor-pointer">
+                                <option value="CASH">Cash (Tunai)</option>
+                                <option value="TF">Transfer Bank</option>
+                                <option value="QRIS">QRIS E-Wallet</option>
+                            </select>
+                        </div>
+
+                        <div id="subMetodeContainer" class="hidden">
+                            <label for="subMetode" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                                <i class="fa-solid fa-building-columns text-cyan-400 mr-1"></i> Akun Dompet / Rekening
+                            </label>
+                            <select id="subMetode"
+                                class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 transition cursor-pointer">
+                                <option value="BNI">Bank BNI</option>
+                                <option value="DANA">E-Wallet DANA</option>
+                                <option value="GOPAY">E-Wallet GOPAY</option>
+                                <option value="LEMARI">Di Lemari</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Mutasi Antar Akun Container -->
+                    <div id="mutasiAkunContainer" class="hidden p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 space-y-3">
+                        <div class="text-xs font-bold text-purple-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-right-arrow-left"></i> Transfer Saldo Antar-Dompet
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="mutasiSumber" class="block text-[11px] font-semibold text-slate-300 mb-1">Dari Dompet (Sumber):</label>
+                                <select id="mutasiSumber" class="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-purple-400">
+                                    <option value="BNI">Bank BNI</option>
+                                    <option value="CASH">Cash (Tunai)</option>
+                                    <option value="DANA">E-Wallet DANA</option>
+                                    <option value="GOPAY">E-Wallet GOPAY</option>
+                                    <option value="LEMARI">Di Lemari</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="mutasiTujuan" class="block text-[11px] font-semibold text-slate-300 mb-1">Ke Dompet (Tujuan):</label>
+                                <select id="mutasiTujuan" class="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-purple-400">
+                                    <option value="DANA">E-Wallet DANA</option>
+                                    <option value="CASH">Cash (Tunai)</option>
+                                    <option value="BNI">Bank BNI</option>
+                                    <option value="GOPAY">E-Wallet GOPAY</option>
+                                    <option value="LEMARI">Di Lemari</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keterangan Transaksi -->
+                    <div>
+                        <label for="nama" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            <i class="fa-solid fa-pen-to-square text-amber-400 mr-1"></i> Keterangan / Keperluan
+                        </label>
+                        <input type="text" id="nama" placeholder="Contoh: Makan Siang / Transfer Saldo BNI ke DANA" required
+                            class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
+                    </div>
+
+                    <!-- Nominal -->
+                    <div>
+                        <label for="nominalMasked" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            <i class="fa-solid fa-money-bill-wave text-emerald-400 mr-1"></i> Nominal Transaksi (Rp)
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-xs text-slate-400">Rp</span>
+                            <input type="text" id="nominalMasked" inputmode="numeric" placeholder="0" required
+                                oninput="handleRupiahMask(this, 'nominal')"
+                                class="w-full py-2.5 pl-10 pr-4 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-cyan-400 transition">
+                            <input type="hidden" id="nominal" min="1" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnSubmitForm"
+                        class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs tracking-wide shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus-circle"></i> Tambah Transaksi
+                    </button>
+                </form>
+
+            </section>
+
+            <!-- ============================================================== -->
+            <!-- ROW 5: TARGET TABUNGAN & IMPIAN (WISHLIST SAVINGS)             -->
+            <!-- ============================================================== -->
+            <section id="section-target" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
                             <i class="fa-solid fa-bullseye text-amber-400"></i> Target Finansial & Tabungan Impian
                         </h2>
-                        <p class="text-xs text-slate-400">Alokasikan simpanan khusus untuk liburan, impian, dan
-                            kebutuhan masa depan</p>
+                        <p class="text-xs text-slate-400">Alokasikan simpanan khusus untuk liburan, impian, dan kebutuhan masa depan</p>
                     </div>
                     <button type="button" onclick="bukaModalTarget()"
                         class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-md shadow-amber-500/20 self-start sm:self-auto transition">
@@ -384,346 +760,58 @@
 
                 <!-- Grid Kartu Target -->
                 <div id="targetGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    <!-- Target cards populated dynamically -->
+                    <!-- Populated dynamically -->
                 </div>
 
                 <!-- Empty State Target -->
                 <div id="targetEmptyState" class="hidden py-8 text-center space-y-2">
                     <i class="fa-solid fa-umbrella-beach text-3xl text-slate-600"></i>
-                    <p class="text-xs text-slate-400">Belum ada target impian yang dibuat. Klik tombol di atas untuk
-                        membuat rencana tabungan liburan atau wishlist!</p>
+                    <p class="text-xs text-slate-400">Belum ada target impian yang dibuat. Klik tombol di atas untuk membuat rencana tabungan liburan atau wishlist!</p>
                 </div>
             </section>
 
-            <!-- SECTION 2: GRID INPUT & FINANCIAL VISUALS -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-                <!-- LEFT COLUMN: SMART QUICK INPUT & FORM MANUAL (7 Cols) -->
-                <div class="lg:col-span-7 space-y-6">
-
-                    <!-- Form Container Glass Card -->
-                    <div
-                        class="p-6 sm:p-7 rounded-3xl bg-slate-900/70 border border-slate-800 backdrop-blur-2xl shadow-xl">
-
-                        <!-- Quick Text Parser (AI-Like Smart Input) -->
-                        <div class="mb-6 pb-6 border-b border-slate-800">
-                            <div class="flex items-center justify-between mb-3">
-                                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Smart Fast Parser
-                                </h3>
-                                <span
-                                    class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Multi-Line</span>
-                            </div>
-
-                            <div class="relative">
-                                <textarea id="quickInput" rows="2" oninput="handleQuickInput()"
-                                    onkeydown="handleQuickKey(event)"
-                                    placeholder="Contoh:&#10;+gaji bni 5jt (Pemasukan)&#10;-bensin 50k cash (Pengeluaran)&#10;mutasi bni dana 250k (Transfer antar akun)"
-                                    class="w-full py-3 px-4 pr-12 rounded-2xl bg-slate-950/70 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 transition shadow-inner resize-none"></textarea>
-                                <button type="button" onclick="submitQuickInput()" title="Simpan Langsung (Enter)"
-                                    class="absolute right-3 bottom-3 w-8 h-8 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center transition shadow-md shadow-amber-500/20">
-                                    <i class="fa-solid fa-paper-plane text-xs"></i>
-                                </button>
-                            </div>
-                            <p class="mt-2 text-[11px] text-slate-400">
-                                💡 Format cepat: <code class="text-emerald-400">+</code> Pemasukan, <code
-                                    class="text-rose-400">-</code> Pengeluaran, atau <code
-                                    class="text-amber-400">mutasi / tf</code> transfer antar akun (cth:
-                                <code>mutasi bni ke dana 100k</code>).
-                            </p>
-
-                            <!-- Parsing Preview List -->
-                            <div id="quickPreview"
-                                class="hidden mt-4 p-4 rounded-2xl bg-slate-950/80 border border-amber-500/30">
-                                <div class="flex items-center justify-between mb-2 text-xs font-bold text-amber-400">
-                                    <span><i class="fa-solid fa-eye mr-1"></i> Terdeteksi (<span
-                                            id="quickCount">0</span> Item):</span>
-                                </div>
-                                <div id="quickPreviewList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
-                                <button type="button" id="btnQuickSubmit" onclick="submitQuickInput()"
-                                    class="w-full mt-3 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center gap-1.5 transition">
-                                    <i class="fa-solid fa-bolt"></i> Simpan Transaksi Otomatis
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Manual Transaction Form -->
-                        <form id="transaksiForm" class="space-y-5">
-
-                            <!-- 3-Way Transaction Type Switcher (Pemasukan, Pengeluaran, Mutasi) -->
-                            <div>
-                                <label
-                                    class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Jenis
-                                    Transaksi</label>
-                                <div
-                                    class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-950/70 border border-slate-800">
-                                    <button type="button" id="formBtnPemasukan" onclick="setJenis('PEMASUKAN', 'form')"
-                                        class="jenis-btn active-pemasukan py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
-                                        <i class="fa-solid fa-circle-arrow-down"></i> <span>Pemasukan</span>
-                                    </button>
-                                    <button type="button" id="formBtnPengeluaran"
-                                        onclick="setJenis('PENGELUARAN', 'form')"
-                                        class="jenis-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
-                                        <i class="fa-solid fa-circle-arrow-up"></i> <span>Pengeluaran</span>
-                                    </button>
-                                    <button type="button" id="formBtnMutasi" onclick="setJenis('MUTASI', 'form')"
-                                        class="jenis-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
-                                        <i class="fa-solid fa-right-left"></i> <span>Mutasi / TF</span>
-                                    </button>
-                                    <input type="hidden" id="jenis" value="PEMASUKAN" required>
-                                </div>
-                            </div>
-
-                            <!-- Row: Tanggal & Kategori Transaksi -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label for="tanggal" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                                        <i class="fa-regular fa-calendar text-cyan-400 mr-1"></i> Tanggal
-                                    </label>
-                                    <input type="date" id="tanggal" required
-                                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950/60 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 transition">
-                                </div>
-
-                                <!-- Kategori Transaksi -->
-                                <div>
-                                    <label for="kategori" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                                        <i class="fa-solid fa-tags text-indigo-400 mr-1"></i> Kategori
-                                    </label>
-                                    <select id="kategori" required
-                                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950/60 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 transition cursor-pointer">
-                                        <option value="Makanan & Minuman">🍔 Makanan & Minuman</option>
-                                        <option value="Transportasi">🚗 Transportasi & Bensin</option>
-                                        <option value="Tagihan & Utilitas">💡 Tagihan, Listrik & Pulsa</option>
-                                        <option value="Operasional & Bisnis">💼 Operasional & Bisnis</option>
-                                        <option value="Belanja Kebutuhan">🛒 Belanja Kebutuhan</option>
-                                        <option value="Hiburan & Rekreasi">🎬 Hiburan & Rekreasi</option>
-                                        <option value="Tabungan & Investasi">📈 Tabungan & Investasi</option>
-                                        <option value="Gaji & Pendapatan">💰 Gaji & Pendapatan</option>
-                                        <option value="Mutasi Saldo">🔄 Mutasi Saldo</option>
-                                        <option value="Lain-lain" selected>📦 Lain-lain</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- METODE & AKUN (Kondisional: Regular vs Mutasi) -->
-                            <div id="regularMetodeContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label for="metode" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                                        <i class="fa-solid fa-credit-card text-emerald-400 mr-1"></i> Metode Pembayaran
-                                    </label>
-                                    <select id="metode" onchange="toggleSubMetode()" required
-                                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950/60 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 transition cursor-pointer">
-                                        <option value="CASH">Cash (Tunai)</option>
-                                        <option value="TF">Transfer Bank</option>
-                                        <option value="QRIS">QRIS E-Wallet</option>
-                                    </select>
-                                </div>
-
-                                <div id="subMetodeContainer" class="hidden">
-                                    <label for="subMetode" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                                        <i class="fa-solid fa-building-columns text-cyan-400 mr-1"></i> Akun Dompet /
-                                        Bank
-                                    </label>
-                                    <select id="subMetode"
-                                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950/60 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400 transition cursor-pointer">
-                                        <option value="BNI">BNI</option>
-                                        <option value="DANA">DANA</option>
-                                        <option value="GOPAY">GOPAY</option>
-                                        <option value="LEMARI">Di Lemari</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- MUTASI ANTAR AKUN (Hanya Tampil Saat Jenis = MUTASI) -->
-                            <div id="mutasiAkunContainer"
-                                class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
-                                <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-arrow-right-arrow-left"></i> Konfigurasi Mutasi / Pemindahan
-                                    Kas
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label for="mutasiSumber"
-                                            class="block text-[11px] font-semibold text-slate-300 mb-1">Dari Akun
-                                            (Sumber Kas):</label>
-                                        <select id="mutasiSumber"
-                                            class="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
-                                            <option value="BNI">BNI</option>
-                                            <option value="CASH">Cash</option>
-                                            <option value="DANA">DANA</option>
-                                            <option value="GOPAY">GOPAY</option>
-                                            <option value="LEMARI">Di Lemari</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label for="mutasiTujuan"
-                                            class="block text-[11px] font-semibold text-slate-300 mb-1">Ke Akun (Tujuan
-                                            Kas):</label>
-                                        <select id="mutasiTujuan"
-                                            class="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
-                                            <option value="DANA">DANA</option>
-                                            <option value="CASH">Cash</option>
-                                            <option value="BNI">BNI</option>
-                                            <option value="GOPAY">GOPAY</option>
-                                            <option value="LEMARI">Di Lemari</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <p class="text-[10px] text-amber-200/80">Mutasi kas antar akun tidak memengaruhi rasio
-                                    pengeluaran anggaran.</p>
-                            </div>
-
-                            <!-- Keterangan Transaksi -->
-                            <div>
-                                <label for="nama" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                                    <i class="fa-solid fa-pen-to-square text-amber-400 mr-1"></i> Keterangan / Keperluan
-                                </label>
-                                <input type="text" id="nama"
-                                    placeholder="Contoh: Makan Siang / Transfer Saldo BNI ke DANA" required
-                                    class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950/60 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
-                            </div>
-
-                            <!-- Nominal (With Automatic Rupiah Masking) -->
-                            <div>
-                                <label for="nominalMasked" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                                    <i class="fa-solid fa-money-bill-wave text-emerald-400 mr-1"></i> Nominal Transaksi
-                                    (Rp)
-                                </label>
-                                <div class="relative">
-                                    <span
-                                        class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-xs text-slate-400">Rp</span>
-                                    <input type="text" id="nominalMasked" inputmode="numeric" placeholder="0" required
-                                        oninput="handleRupiahMask(this, 'nominal')"
-                                        class="w-full py-2.5 pl-10 pr-4 rounded-xl bg-slate-950/60 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-cyan-400 transition">
-                                    <input type="hidden" id="nominal" min="1" required>
-                                </div>
-                            </div>
-
-                            <!-- Submit Button -->
-                            <button type="submit" id="btnSubmitForm"
-                                class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs tracking-wide shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-plus-circle"></i> Tambah Transaksi
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- RIGHT COLUMN: FINANCIAL CHARTS & ACCOUNT BALANCES (5 Cols) -->
-                <div class="lg:col-span-5 space-y-6">
-
-                    <!-- Chart Section with Dynamic Toggle -->
-                    <div class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800 backdrop-blur-2xl shadow-xl">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-chart-pie text-cyan-400"></i> Visualisasi Analitik
-                            </h3>
-
-                            <!-- Chart Mode Switcher -->
-                            <div class="flex items-center gap-1 p-0.5 rounded-xl bg-slate-950 border border-slate-800">
-                                <button type="button" id="btnChartCashflow" onclick="switchChartMode('cashflow')"
-                                    class="chart-switch-btn active px-2.5 py-1 rounded-lg text-[10px] font-bold transition">
-                                    Rasio Kas
-                                </button>
-                                <button type="button" id="btnChartCategory" onclick="switchChartMode('category')"
-                                    class="chart-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-400 hover:text-white transition">
-                                    Kategori
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="relative h-64 flex items-center justify-center">
-                            <canvas id="keuanganChart"></canvas>
-                        </div>
-
-                        <div id="chartSubtitle" class="mt-2 text-center text-[11px] text-slate-400 font-medium">
-                            Rasio Realisasi Pengeluaran terhadap Pemasukan
-                        </div>
-                    </div>
-
-                    <!-- Saldo Akun Cards Table -->
-                    <div class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800 backdrop-blur-2xl shadow-xl">
-                        <div class="flex items-center justify-between mb-4">
-                            <div>
-                                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-building-columns text-emerald-400"></i> Brankas Akun &
-                                    E-Wallet
-                                </h3>
-                                <p class="text-[11px] text-slate-400">Saldo riil di setiap rekening & cash</p>
-                            </div>
-                            <span
-                                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Auto
-                                Sync</span>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs min-w-[280px]">
-                                <thead>
-                                    <tr class="text-slate-400 border-b border-slate-800">
-                                        <th class="py-2.5 px-3 font-semibold">Akun</th>
-                                        <th class="py-2.5 px-3 font-semibold text-right">Saldo</th>
-                                        <th class="py-2.5 px-3 font-semibold text-center">Atur</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="saldoTableBody" class="divide-y divide-slate-800/60">
-                                    <!-- Populated dynamically -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- SECTION 3: TABEL TRANSAKSI (CRUD & ADVANCED FILTERS) -->
-            <section id="data-transaksi"
-                class="p-6 sm:p-7 rounded-3xl bg-slate-900/70 border border-slate-800 backdrop-blur-2xl shadow-xl space-y-5">
-
-                <div
-                    class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-800">
+            <!-- ============================================================== -->
+            <!-- ROW 6: RIWAYAT LENGKAP TRANSAKSI (NO CATEGORY COLUMN)          -->
+            <!-- ============================================================== -->
+            <section id="data-transaksi" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-800">
                     <div>
-                        <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                        <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
                             <i class="fa-solid fa-list-check text-cyan-400"></i> Riwayat & Manajemen Transaksi
                         </h2>
-                        <p class="text-xs text-slate-400">Daftar rekonsiliasi pemasukan, pengeluaran, dan mutasi kas</p>
+                        <p class="text-xs text-slate-400">Daftar rekonsiliasi pemasukan, pengeluaran, dan transfer kas</p>
                     </div>
 
-                    <!-- Action Tools: Search, Filter Jenis, Filter Kategori, Export CSV -->
+                    <!-- Action Tools -->
                     <div class="flex flex-wrap items-center gap-2.5">
-
-                        <!-- Search Input -->
                         <div class="relative">
-                            <i
-                                class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                            <input type="text" id="searchInput" placeholder="Cari transaksi..."
-                                oninput="filterAndRender()"
-                                class="py-2 pl-8 pr-3 rounded-xl bg-slate-950/70 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 w-44 sm:w-56 transition">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                            <input type="text" id="searchInput" placeholder="Cari transaksi..." oninput="filterAndRender()"
+                                class="py-2 pl-8 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 w-44 sm:w-56 transition">
                         </div>
 
-                        <!-- Filter by Jenis -->
                         <select id="filterJenis" onchange="filterAndRender()"
-                            class="py-2 px-3 rounded-xl bg-slate-950/70 border border-slate-700/80 text-xs text-slate-300 focus:outline-none focus:border-cyan-400 cursor-pointer">
+                            class="py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300 focus:outline-none focus:border-cyan-400 cursor-pointer">
                             <option value="ALL">Semua Jenis</option>
                             <option value="PEMASUKAN">Hanya Pemasukan</option>
                             <option value="PENGELUARAN">Hanya Pengeluaran</option>
-                            <option value="MUTASI">Hanya Mutasi</option>
+                            <option value="MUTASI">Hanya Transfer</option>
                         </select>
 
-                        <!-- Export to CSV / Excel Button -->
-                        <button type="button" onclick="exportToCSV()" title="Unduh data dalam format CSV/Excel"
+                        <button type="button" onclick="exportToCSV()" title="Unduh CSV/Excel"
                             class="py-2 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 hover:text-emerald-100 font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
                             <i class="fa-solid fa-file-excel text-emerald-400"></i> Export CSV
                         </button>
                     </div>
                 </div>
 
-                <!-- Transaction Table Container -->
+                <!-- Table Container (NO CATEGORY COLUMN) -->
                 <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/40">
-                    <table class="w-full text-left text-xs min-w-[620px]">
+                    <table class="w-full text-left text-xs min-w-[540px]">
                         <thead>
                             <tr class="bg-slate-900/80 text-slate-400 border-b border-slate-800">
                                 <th class="py-3 px-4 font-bold">Tanggal</th>
-                                <th class="py-3 px-4 font-bold">Jenis & Kategori</th>
+                                <th class="py-3 px-4 font-bold">Jenis</th>
                                 <th class="py-3 px-4 font-bold">Metode / Akun</th>
                                 <th class="py-3 px-4 font-bold">Keterangan</th>
                                 <th class="py-3 px-4 font-bold text-right">Nominal</th>
@@ -731,396 +819,331 @@
                             </tr>
                         </thead>
                         <tbody id="transaksiTableBody" class="divide-y divide-slate-800/60">
-                            <!-- Transaksi populated dynamically -->
+                            <!-- Populated dynamically -->
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Empty State Helper -->
                 <div id="tableEmptyState" class="hidden py-10 text-center space-y-2">
                     <i class="fa-solid fa-receipt text-3xl text-slate-600"></i>
                     <p class="text-xs text-slate-400 font-medium">Tidak ada transaksi ditemukan pada filter ini.</p>
                 </div>
-
             </section>
 
         </main>
+    </div>
 
-        <!-- ============================================================== -->
-        <!-- MODAL BUAT TARGET IMPIAN / TABUNGAN LIBURAN                   -->
-        <!-- ============================================================== -->
-        <div id="modalTarget"
-            class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-            <div
-                class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl backdrop-blur-2xl max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
-                    <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-bullseye text-amber-400"></i> Buat Target Impian Baru
-                    </h3>
-                    <button type="button" onclick="tutupModalTarget()"
-                        class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
-                        <i class="fa-solid fa-xmark text-sm"></i>
-                    </button>
+    <!-- ============================================================== -->
+    <!-- MODAL BUAT TARGET TABUNGAN IMPIAN                              -->
+    <!-- ============================================================== -->
+    <div id="modalTarget" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bullseye text-amber-400"></i> Buat Target Impian Baru
+                </h3>
+                <button type="button" onclick="tutupModalTarget()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <form id="targetForm" onsubmit="handleSimpanTarget(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Target / Tujuan:</label>
+                    <input type="text" id="targetNama" required placeholder="Contoh: Liburan ke Bali, Beli Laptop, Umroh"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
                 </div>
-                <form id="targetForm" onsubmit="handleSimpanTarget(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Target / Tujuan:</label>
-                        <input type="text" id="targetNama" required
-                            placeholder="Contoh: Liburan ke Bali, Beli Laptop, Umroh"
-                            class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Akun Simpanan:</label>
+                    <select id="targetAkun" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white cursor-pointer">
+                        <option value="BNI">Bank BNI</option>
+                        <option value="CASH">Cash (Tunai)</option>
+                        <option value="DANA">E-Wallet DANA</option>
+                        <option value="GOPAY">E-Wallet GOPAY</option>
+                        <option value="LEMARI">Di Lemari</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Target Nominal (Rp):</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                        <input type="text" id="targetNominalMasked" inputmode="numeric" required placeholder="0"
+                            oninput="handleRupiahMask(this, 'targetNominal')"
+                            class="w-full py-2.5 pl-10 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+                        <input type="hidden" id="targetNominal" min="1" required>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Kategori:</label>
-                            <select id="targetKategori"
-                                class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white cursor-pointer">
-                                <option value="🏖️ Liburan & Wisata">🏖️ Liburan & Wisata</option>
-                                <option value="💻 Gadget & Elektronik">💻 Gadget & Elektronik</option>
-                                <option value="🚗 Kendaraan">🚗 Kendaraan</option>
-                                <option value="🏠 Rumah / Properti">🏠 Rumah / Properti</option>
-                                <option value="🛡️ Dana Darurat">🛡️ Dana Darurat</option>
-                                <option value="📦 Lainnya">📦 Lainnya</option>
-                            </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Dana Awal Terkumpul (Opsional):</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                        <input type="text" id="targetAwalMasked" inputmode="numeric" placeholder="0"
+                            oninput="handleRupiahMask(this, 'targetAwal')"
+                            class="w-full py-2.5 pl-10 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+                        <input type="hidden" id="targetAwal" value="0">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Target Tenggat Waktu (Opsional):</label>
+                    <input type="date" id="targetTenggat" class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                </div>
+                <div class="flex items-center gap-3 pt-2">
+                    <button type="button" onclick="tutupModalTarget()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20">Simpan Target</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL GANTI PIN (PERLU KODE RAHASIA & STRICTLY 4 DIGITS)       -->
+    <!-- ============================================================== -->
+    <div id="modalGantiPin" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-key text-amber-400"></i> Ganti PIN Akses (4 Digit)
+                </h3>
+                <button type="button" onclick="tutupModalGantiPin()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <form id="gantiPinForm" onsubmit="handleGantiPin(event)" class="space-y-4">
+                <!-- Field Wajib: Kode Rahasia Pemilik ("Aditya_24214") -->
+                <div>
+                    <label class="block text-xs font-semibold text-amber-300 mb-1">
+                        <i class="fa-solid fa-shield-halved mr-1"></i> Masukkan Kode Rahasia Pemilik:
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="gantiPinKodeRahasia" required placeholder="Masukkan Kode Rahasia Pemilik"
+                            class="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-slate-950 border border-amber-500/40 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 shadow-inner">
+                        <button type="button" onclick="toggleFieldVisibility('gantiPinKodeRahasia', 'eyeGantiKode')"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-amber-400 transition">
+                            <i id="eyeGantiKode" class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PIN Baru (Strictly 4 Digit) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">PIN Baru (Tepat 4 Digit):</label>
+                    <div class="relative">
+                        <input type="password" id="pinBaru" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" required placeholder="PIN baru 4 digit (contoh: 1609)"
+                            class="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400">
+                        <button type="button" onclick="toggleFieldVisibility('pinBaru', 'eyePinBaru')"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-cyan-400 transition">
+                            <i id="eyePinBaru" class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Konfirmasi PIN Baru (Strictly 4 Digit) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Konfirmasi PIN Baru (4 Digit):</label>
+                    <div class="relative">
+                        <input type="password" id="pinKonfirmasi" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" required placeholder="Ulangi 4 digit PIN baru"
+                            class="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400">
+                        <button type="button" onclick="toggleFieldVisibility('pinKonfirmasi', 'eyePinKonfirmasi')"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-cyan-400 transition">
+                            <i id="eyePinKonfirmasi" class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-slate-400">💡 PIN brankas wajib terdiri dari 4 digit angka.</p>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="tutupModalGantiPin()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition">Simpan PIN Baru</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL EDIT TRANSAKSI (NO CATEGORY)                             -->
+    <!-- ============================================================== -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="relative w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-cyan-400"></i> Edit Transaksi
+                </h3>
+                <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <form id="editForm" class="space-y-4">
+                <input type="hidden" id="editId">
+                <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-950 border border-slate-800">
+                    <button type="button" id="editBtnPemasukan" onclick="setJenis('PEMASUKAN', 'edit')" class="jenis-btn py-2 rounded-xl text-xs font-bold">Pemasukan</button>
+                    <button type="button" id="editBtnPengeluaran" onclick="setJenis('PENGELUARAN', 'edit')" class="jenis-btn py-2 rounded-xl text-xs font-bold">Pengeluaran</button>
+                    <button type="button" id="editBtnMutasi" onclick="setJenis('MUTASI', 'edit')" class="jenis-btn py-2 rounded-xl text-xs font-bold">Transfer</button>
+                    <input type="hidden" id="editJenis" required>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Tanggal</label>
+                    <input type="date" id="editTanggal" required class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                </div>
+
+                <div id="editRegularMetodeContainer" class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Metode</label>
+                        <select id="editMetode" onchange="toggleEditSubMetode()" class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                            <option value="CASH">Cash</option>
+                            <option value="TF">Transfer Bank</option>
+                            <option value="QRIS">QRIS E-Wallet</option>
+                        </select>
+                    </div>
+                    <div id="editSubMetodeContainer">
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Akun</label>
+                        <select id="editSubMetode" class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                            <option value="BNI">BNI</option>
+                            <option value="DANA">DANA</option>
+                            <option value="GOPAY">GOPAY</option>
+                            <option value="LEMARI">Di Lemari</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="editMutasiContainer" class="hidden grid grid-cols-2 gap-3 p-3 rounded-xl bg-purple-500/10 border border-purple-500/30">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Dari Akun</label>
+                        <select id="editMutasiSumber" class="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                            <option value="BNI">BNI</option>
+                            <option value="CASH">Cash</option>
+                            <option value="DANA">DANA</option>
+                            <option value="GOPAY">GOPAY</option>
+                            <option value="LEMARI">Di Lemari</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Ke Akun</label>
+                        <select id="editMutasiTujuan" class="w-full py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+                            <option value="DANA">DANA</option>
+                            <option value="CASH">Cash</option>
+                            <option value="BNI">BNI</option>
+                            <option value="GOPAY">GOPAY</option>
+                            <option value="LEMARI">Di Lemari</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Keterangan</label>
+                    <input type="text" id="editNama" required class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nominal (Rp)</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                        <input type="text" id="editNominalMasked" inputmode="numeric" required oninput="handleRupiahMask(this, 'editNominal')" class="w-full py-2 pl-10 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white">
+                        <input type="hidden" id="editNominal" min="1" required>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 pt-3">
+                    <button type="button" onclick="closeEditModal()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL ATUR SALDO DOMPET                                        -->
+    <!-- ============================================================== -->
+    <div id="modalAturSaldoDompet" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="relative w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wallet text-emerald-400"></i> Atur Saldo Dompet
+                </h3>
+                <button type="button" onclick="tutupModalAturSaldo()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <form id="aturSaldoForm" onsubmit="handleAturSaldoSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Pilih Dompet / Akun:</label>
+                    <select id="aturSaldoAkun" class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                        <option value="CASH">Cash (Tunai)</option>
+                        <option value="DANA">E-Wallet DANA</option>
+                        <option value="BNI">Bank BNI</option>
+                        <option value="GOPAY">E-Wallet GOPAY</option>
+                        <option value="LEMARI">Di Lemari</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Saldo Baru (Rp):</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                        <input type="text" id="aturSaldoMasked" inputmode="numeric" placeholder="0" required oninput="handleRupiahMask(this, 'aturSaldoNominal')"
+                            class="w-full py-2.5 pl-10 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white">
+                        <input type="hidden" id="aturSaldoNominal" min="0" required>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="tutupModalAturSaldo()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Simpan Saldo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL HUBUNGI ADIT                                             -->
+    <!-- ============================================================== -->
+    <div id="hubungiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="relative w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                        <i class="fa-solid fa-headset text-sm"></i>
+                    </div>
+                    <h3 class="text-sm font-extrabold text-white">Kontak Resmi Adit</h3>
+                </div>
+                <button type="button" onclick="tutupHubungi()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <a href="https://wa.me/6285176871609?text=Halo%20Adit%2C%20saya%20ingin%20berdiskusi%20mengenai%20keuangan" target="_blank"
+                    class="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center text-lg">
+                            <i class="fa-brands fa-whatsapp"></i>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Akun Simpanan:</label>
-                            <select id="targetAkun"
-                                class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white cursor-pointer">
-                                <option value="BNI">Bank BNI</option>
-                                <option value="CASH">Cash (Tunai)</option>
-                                <option value="DANA">E-Wallet DANA</option>
-                                <option value="GOPAY">E-Wallet GOPAY</option>
-                                <option value="LEMARI">Di Lemari</option>
-                            </select>
+                            <div class="text-xs font-bold text-white group-hover:text-emerald-400 transition">WhatsApp Direct</div>
+                            <div class="text-[11px] text-slate-400">+62 851-7687-1609</div>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Target Nominal (Rp):</label>
-                        <div class="relative">
-                            <span
-                                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                            <input type="text" id="targetNominalMasked" inputmode="numeric" required placeholder="0"
-                                oninput="handleRupiahMask(this, 'targetNominal')"
-                                class="w-full py-2.5 pl-10 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
-                            <input type="hidden" id="targetNominal" min="1" required>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-emerald-400"></i>
+                </a>
+
+                <a href="mailto:achmadfurqon33@gmail.com?subject=Konsultasi%20Keuangan"
+                    class="flex items-center justify-between p-3.5 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 transition group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500 text-slate-950 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-white group-hover:text-cyan-400 transition">Email Resmi</div>
+                            <div class="text-[11px] text-slate-400">achmadfurqon33@gmail.com</div>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Dana Awal Terkumpul
-                            (Opsional):</label>
-                        <div class="relative">
-                            <span
-                                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                            <input type="text" id="targetAwalMasked" inputmode="numeric" placeholder="0"
-                                oninput="handleRupiahMask(this, 'targetAwal')"
-                                class="w-full py-2.5 pl-10 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
-                            <input type="hidden" id="targetAwal" value="0">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Target Tenggat Waktu
-                            (Opsional):</label>
-                        <input type="date" id="targetTenggat"
-                            class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
-                    </div>
-                    <div class="flex items-center gap-3 pt-2">
-                        <button type="button" onclick="tutupModalTarget()"
-                            class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">Batal</button>
-                        <button type="submit"
-                            class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20">Simpan
-                            Target</button>
-                    </div>
-                </form>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs text-cyan-400"></i>
+                </a>
             </div>
         </div>
+    </div>
 
-        <!-- ============================================================== -->
-        <!-- MODAL GANTI PIN (DENGAN KODE RAHASIA & MAKS 10 KARAKTER)       -->
-        <!-- ============================================================== -->
-        <div id="modalGantiPin"
-            class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-            <div
-                class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl backdrop-blur-2xl max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
-                    <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-key text-amber-400"></i> Ganti PIN Akses Brankas
-                    </h3>
-                    <button type="button" onclick="tutupModalGantiPin()"
-                        class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
-                        <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
-                </div>
-                <form id="gantiPinForm" onsubmit="handleGantiPin(event)" class="space-y-4">
-                    <!-- Field Wajib: Kode Rahasia Pemilik -->
-                    <div>
-                        <label class="block text-xs font-semibold text-amber-300 mb-1">
-                            <i class="fa-solid fa-shield-halved mr-1"></i> Kode Rahasia Pemilik:
-                        </label>
-                        <div class="relative">
-                            <input type="password" id="gantiPinKodeRahasia" required
-                                placeholder="Masukkan Kode Rahasia Pemilik"
-                                class="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-slate-950 border border-amber-500/40 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 shadow-inner">
-                            <button type="button" onclick="toggleFieldVisibility('gantiPinKodeRahasia', 'eyeGantiKode')"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-amber-400 transition">
-                                <i id="eyeGantiKode" class="fa-solid fa-eye text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">PIN Lama (Saat Ini):</label>
-                        <div class="relative">
-                            <input type="password" id="pinLama" maxlength="10" required placeholder="Masukkan PIN lama"
-                                class="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400">
-                            <button type="button" onclick="toggleFieldVisibility('pinLama', 'eyePinLama')"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-cyan-400 transition">
-                                <i id="eyePinLama" class="fa-solid fa-eye text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">PIN Baru (Maks 10 Karakter):</label>
-                        <div class="relative">
-                            <input type="password" id="pinBaru" maxlength="10" required
-                                placeholder="PIN baru (4 - 10 karakter)"
-                                class="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400">
-                            <button type="button" onclick="toggleFieldVisibility('pinBaru', 'eyePinBaru')"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-cyan-400 transition">
-                                <i id="eyePinBaru" class="fa-solid fa-eye text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Konfirmasi PIN Baru:</label>
-                        <div class="relative">
-                            <input type="password" id="pinKonfirmasi" maxlength="10" required placeholder="Ulangi PIN baru"
-                                class="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400">
-                            <button type="button" onclick="toggleFieldVisibility('pinKonfirmasi', 'eyePinKonfirmasi')"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-cyan-400 transition">
-                                <i id="eyePinKonfirmasi" class="fa-solid fa-eye text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <p class="text-[11px] text-slate-400">💡 PIN maksimal 10 karakter (bisa angka atau huruf).</p>
-                    <div class="flex items-center gap-2 pt-2">
-                        <button type="button" onclick="tutupModalGantiPin()"
-                            class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Batal</button>
-                        <button type="submit"
-                            class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition">Simpan
-                            PIN Baru</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- ============================================================== -->
-        <!-- MODAL EDIT TRANSAKSI (LUXURY GLASS OVERLAY)                    -->
-        <!-- ============================================================== -->
-        <div id="editModal"
-            class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-            <div
-                class="relative w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl backdrop-blur-2xl max-h-[90vh] overflow-y-auto">
-
-                <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
-                    <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-pen-to-square text-cyan-400"></i> Edit Transaksi
-                    </h3>
-                    <button type="button" onclick="closeEditModal()"
-                        class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
-                        <i class="fa-solid fa-xmark text-sm"></i>
-                    </button>
-                </div>
-
-                <form id="editForm" class="space-y-4">
-                    <input type="hidden" id="editId">
-
-                    <!-- Jenis Switcher Edit -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Jenis
-                            Transaksi</label>
-                        <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-950 border border-slate-800">
-                            <button type="button" id="editBtnPemasukan" onclick="setJenis('PEMASUKAN', 'edit')"
-                                class="jenis-btn py-2 rounded-xl text-xs font-bold">Pemasukan</button>
-                            <button type="button" id="editBtnPengeluaran" onclick="setJenis('PENGELUARAN', 'edit')"
-                                class="jenis-btn py-2 rounded-xl text-xs font-bold">Pengeluaran</button>
-                            <button type="button" id="editBtnMutasi" onclick="setJenis('MUTASI', 'edit')"
-                                class="jenis-btn py-2 rounded-xl text-xs font-bold">Mutasi</button>
-                            <input type="hidden" id="editJenis" value="PEMASUKAN" required>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="editTanggal"
-                                class="block text-xs font-semibold text-slate-300 mb-1">Tanggal</label>
-                            <input type="date" id="editTanggal" required
-                                class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
-                        </div>
-                        <div>
-                            <label for="editKategori"
-                                class="block text-xs font-semibold text-slate-300 mb-1">Kategori</label>
-                            <select id="editKategori" required
-                                class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white cursor-pointer">
-                                <option value="Makanan & Minuman">🍔 Makanan & Minuman</option>
-                                <option value="Transportasi">🚗 Transportasi & Bensin</option>
-                                <option value="Tagihan & Utilitas">💡 Tagihan & Pulsa</option>
-                                <option value="Operasional & Bisnis">💼 Operasional & Bisnis</option>
-                                <option value="Belanja Kebutuhan">🛒 Belanja Kebutuhan</option>
-                                <option value="Hiburan & Rekreasi">🎬 Hiburan & Rekreasi</option>
-                                <option value="Tabungan & Investasi">📈 Tabungan & Investasi</option>
-                                <option value="Gaji & Pendapatan">💰 Gaji & Pendapatan</option>
-                                <option value="Mutasi Saldo">🔄 Mutasi Saldo</option>
-                                <option value="Lain-lain">📦 Lain-lain</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Metode Pembayaran Edit -->
-                    <div id="editRegularMetodeContainer" class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="editMetode"
-                                class="block text-xs font-semibold text-slate-300 mb-1">Metode</label>
-                            <select id="editMetode" onchange="toggleEditSubMetode(this.value)"
-                                class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white cursor-pointer">
-                                <option value="CASH">Cash</option>
-                                <option value="TF">Transfer Bank</option>
-                                <option value="QRIS">QRIS</option>
-                            </select>
-                        </div>
-                        <div id="editSubMetodeContainer" class="hidden">
-                            <label for="editSubMetode"
-                                class="block text-xs font-semibold text-slate-300 mb-1">Akun</label>
-                            <select id="editSubMetode"
-                                class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white cursor-pointer">
-                                <option value="BNI">BNI</option>
-                                <option value="DANA">DANA</option>
-                                <option value="GOPAY">GOPAY</option>
-                                <option value="LEMARI">Di Lemari</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Mutasi Akun Edit -->
-                    <div id="editMutasiContainer"
-                        class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label for="editMutasiSumber"
-                                    class="block text-[11px] font-semibold text-slate-300 mb-1">Dari Akun:</label>
-                                <select id="editMutasiSumber"
-                                    class="w-full py-1.5 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
-                                    <option value="BNI">BNI</option>
-                                    <option value="CASH">Cash</option>
-                                    <option value="DANA">DANA</option>
-                                    <option value="GOPAY">GOPAY</option>
-                                    <option value="LEMARI">Di Lemari</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="editMutasiTujuan"
-                                    class="block text-[11px] font-semibold text-slate-300 mb-1">Ke Akun:</label>
-                                <select id="editMutasiTujuan"
-                                    class="w-full py-1.5 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
-                                    <option value="DANA">DANA</option>
-                                    <option value="CASH">Cash</option>
-                                    <option value="BNI">BNI</option>
-                                    <option value="GOPAY">GOPAY</option>
-                                    <option value="LEMARI">Di Lemari</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="editNama" class="block text-xs font-semibold text-slate-300 mb-1">Keterangan</label>
-                        <input type="text" id="editNama" required
-                            class="w-full py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
-                    </div>
-
-                    <div>
-                        <label for="editNominalMasked" class="block text-xs font-semibold text-slate-300 mb-1">Nominal
-                            (Rp)</label>
-                        <div class="relative">
-                            <span
-                                class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                            <input type="text" id="editNominalMasked" inputmode="numeric" required
-                                oninput="handleRupiahMask(this, 'editNominal')"
-                                class="w-full py-2 pl-9 pr-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white">
-                            <input type="hidden" id="editNominal" min="1" required>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 pt-3">
-                        <button type="button" onclick="closeEditModal()"
-                            class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Batal</button>
-                        <button type="submit"
-                            class="w-1/2 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">Simpan
-                            Perubahan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- ============================================================== -->
-        <!-- MODAL HUBUNGI ADIT (LUXURY CONTACT DIALOG)                     -->
-        <!-- ============================================================== -->
-        <div id="hubungiModal"
-            class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-            <div
-                class="relative w-full max-w-md p-6 rounded-3xl bg-slate-900 border border-slate-700/80 shadow-2xl backdrop-blur-2xl max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
-                    <div class="flex items-center gap-2">
-                        <div
-                            class="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-                            <i class="fa-solid fa-headset text-sm"></i>
-                        </div>
-                        <h3 class="text-sm font-extrabold text-white">Kontak Resmi Adit</h3>
-                    </div>
-                    <button type="button" onclick="tutupHubungi()"
-                        class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
-                        <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
-                </div>
-
-                <div class="space-y-3">
-                    <a href="https://wa.me/6285176871609?text=Halo%20Adit%2C%20saya%20ingin%20berdiskusi%20mengenai%20keuangan"
-                        target="_blank"
-                        class="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition group">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center text-lg">
-                                <i class="fa-brands fa-whatsapp"></i>
-                            </div>
-                            <div>
-                                <div class="text-xs font-bold text-white group-hover:text-emerald-400 transition">
-                                    WhatsApp Direct</div>
-                                <div class="text-[11px] text-slate-400">+62 851-7687-1609</div>
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-emerald-400"></i>
-                    </a>
-
-                    <a href="mailto:achmadfurqon33@gmail.com?subject=Konsultasi%20Keuangan"
-                        class="flex items-center justify-between p-3.5 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 transition group">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="w-10 h-10 rounded-xl bg-cyan-500 text-slate-950 flex items-center justify-center text-lg">
-                                <i class="fa-solid fa-envelope"></i>
-                            </div>
-                            <div>
-                                <div class="text-xs font-bold text-white group-hover:text-cyan-400 transition">Email
-                                    Resmi</div>
-                                <div class="text-[11px] text-slate-400">achmadfurqon33@gmail.com</div>
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-cyan-400"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Scripts -->
-        <script src="script.js"></script>
-        <script src="logger.js"></script>
+    <!-- Scripts -->
+    <script src="script.js"></script>
+    <script src="logger.js"></script>
 </body>
 
 </html>

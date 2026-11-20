@@ -1,22 +1,25 @@
 # 💎 finance-aditya (Adit Financial Suite PRO VIP)
 
-Dashboard Manajemen Finansial Pribadi & Brankas Kas Cerdas berbasis HTML, CSS Glassmorphism, Tailwind CSS, JavaScript, dan Firebase Realtime Database.
+Dashboard Manajemen Finansial Pribadi & Brankas Kas Cerdas berbasis HTML5, CSS3 Glassmorphism, Tailwind CSS, JavaScript (ES6+), dan Firebase Realtime Database.
 
 ## ✨ Fitur Utama
 - 🔐 **Multi-Layer Security:**
-  - Login modal PIN aman dengan proteksi hashing SHA-256 (Maks 10 Karakter).
-  - Virtual Touch Keypad responsif untuk mobile dan laptop.
-  - Auto-Lock inaktivitas dengan timer hitung mundur langsung.
-  - Pemulihan sesi & ganti PIN terlindungi dengan Master Secret Code.
-  - Brute-Force Shield otomatis mengunci 30 detik setelah 3 kali gagal.
+  - Login PIN 4-Digit aman dengan proteksi hashing SHA-256.
+  - Virtual Touch Keypad responsif dan anti-lag untuk mobile & laptop.
+  - Auto-Lock inaktivitas dengan timer hitung mundur 20 detik.
+  - Ganti PIN wajib otorisasi Kode Rahasia Pemilik (`Aditya_24214`).
+  - Brute-Force Shield otomatis membekukan akses selama 30 detik setelah 3 kali gagal.
 - 👁️ **Stealth Mode (Privacy Mask):** Samarkan nominal saldo saat berada di tempat umum secara instan.
-- 🎯 **Target Finansial & Tabungan Impian:** Buat rencana tabungan impian, setoran (+ Nabung), penarikan (- Tarik), dan progress bar visual.
-- 🔄 **3 Jenis Transaksi:** Pemasukan, Pengeluaran, dan Mutasi / Transfer antar dompet & rekening bank.
-- ⚡ **Smart Fast Parser:** Pencatatan cepat berbasis teks instan multi-line (`+gaji 5jt`, `-makan 50k cash`, `mutasi bni dana 100k`).
-- 📊 **Visualisasi Chart.js:** Grafik analitik perbandingan rasio kas dan distribusi pengeluaran per kategori.
-- 📁 **Export Laporan:** Unduh riwayat rekonsiliasi kas langsung ke format CSV/Excel.
-- 📱 **Desain Super Responsif:** Tampilan modern Dark Luxury Glassmorphism yang mulus di HP, Tablet, dan Laptop.
+- 📱 **Desain Super Responsif & Luxury UI:**
+  - Sidebar navigasi tetap untuk Desktop / Laptop.
+  - Slide-in Off-Canvas Drawer dengan tombol hamburger untuk HP / Mobile.
+  - Multi-Wallet cards: Cash (emerald), DANA (blue), BNI (orange), GOPAY (indigo), Lemari (purple).
+  - Alur transaksi ringkas & bersih tanpa kategori yang rumit.
+- 🔄 **3 Jenis Transaksi:** Pemasukan, Pengeluaran, dan Mutasi / Transfer Antar-Dompet.
+- ⚡ **Smart Fast Parser:** Pencatatan cepat berbasis teks instan multi-line (`+gaji 5jt`, `-bensin 50k cash`, `mutasi bni dana 100k`).
+- 🎯 **Target Tabungan Impian:** Buat rencana target, alokasi tabungan (+ Nabung), penarikan (- Tarik), dan visual progress bar.
+- 📊 **Visualisasi Chart.js:** Grafik analitik perbandingan saldo antar dompet.
+- 📁 **Export Laporan:** Unduh riwayat mutasi kas langsung ke format CSV/Excel.
 
 ## 🚀 Menjalankan Aplikasi
-Buka file `money.html` langsung di browser, atau deploy langsung ke Vercel / GitHub Pages.
-
+Buka file `money.html` langsung di browser Chrome, Edge, atau Safari, atau deploy langsung ke Vercel / GitHub Pages.
