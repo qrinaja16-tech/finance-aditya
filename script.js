@@ -2,6 +2,49 @@
 // ==========================================================================
 // TAB SWITCHING CONTROLLER (CLEAN SINGLE VIEW NAVIGATION - NO ENDLESS SCROLL)
 // ==========================================================================
+
+// ==========================================================================
+// MOBILE SIDEBAR DRAWER CONTROLLER (SLIDES IN FROM LEFT)
+// ==========================================================================
+function toggleMobileSidebar() {
+    const sidebar = document.getElementById('sidebarNav');
+    if (!sidebar) return;
+    const isClosed = sidebar.classList.contains('-translate-x-full');
+    if (isClosed) {
+        openMobileSidebar();
+    } else {
+        closeMobileSidebar();
+    }
+}
+
+function openMobileSidebar() {
+    const sidebar = document.getElementById('sidebarNav');
+    const overlay = document.getElementById('mobileSidebarOverlay');
+    if (sidebar) {
+        sidebar.classList.remove('-translate-x-full');
+        sidebar.classList.add('translate-x-0');
+    }
+    if (overlay) {
+        overlay.classList.remove('hidden');
+    }
+}
+
+function closeMobileSidebar() {
+    const sidebar = document.getElementById('sidebarNav');
+    const overlay = document.getElementById('mobileSidebarOverlay');
+    if (sidebar) {
+        sidebar.classList.add('-translate-x-full');
+        sidebar.classList.remove('translate-x-0');
+    }
+    if (overlay) {
+        overlay.classList.add('hidden');
+    }
+}
+
+window.toggleMobileSidebar = toggleMobileSidebar;
+window.openMobileSidebar = openMobileSidebar;
+window.closeMobileSidebar = closeMobileSidebar;
+
 function switchTab(tabId) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     const target = document.getElementById('tab-' + tabId);
@@ -1684,16 +1727,23 @@ function updateAllWalletDropdowns() {
 
 // TAMBAH DOMPET BARU
 function bukaModalTambahDompet() {
+    const modal = document.getElementById('modalTambahDompet');
+    if (!modal) {
+        console.error("modalTambahDompet element not found");
+        return;
+    }
     const form = document.getElementById('tambahDompetForm');
     if (form) form.reset();
     const saldoInput = document.getElementById('tambahDompetSaldo');
     if (saldoInput) saldoInput.value = '0';
 
-    const modal = document.getElementById('modalTambahDompet');
-    if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.style.display = 'flex';
+    setTimeout(() => {
+        const nameInput = document.getElementById('tambahDompetNama');
+        if (nameInput) nameInput.focus();
+    }, 100);
 }
 
 function tutupModalTambahDompet() {
@@ -1701,8 +1751,13 @@ function tutupModalTambahDompet() {
     if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+        modal.style.display = 'none';
     }
 }
+
+// Window global bindings for reliable click handlers
+window.bukaModalTambahDompet = bukaModalTambahDompet;
+window.tutupModalTambahDompet = tutupModalTambahDompet;
 
 async function handleTambahDompet(e) {
     e.preventDefault();
@@ -2943,6 +2998,7 @@ function exportToCSV() {
 
 let _dashboardInitialized = false;
 function initDashboardData() {
+    loadProfileData();
     if (_dashboardInitialized) return;
     _dashboardInitialized = true;
 
@@ -2979,3 +3035,242 @@ window.addEventListener('DOMContentLoaded', () => {
             showToast("Koneksi Firebase gagal: " + err.message, "error");
         });
 });
+
+
+// ==========================================================================
+// PROFILE APP CRUD & PHOTO UPLOAD CONTROLLER (ROYAL ELITE VIP)
+// ==========================================================================
+const DEFAULT_PROFILE = {
+    namaLengkap: 'Aditya Pratama',
+    gelar: 'ROYAL ELITE VIP',
+    vault: 'Aditya Financial Vault',
+    kontak: '0851-****-1609',
+    bio: 'Disiplin finansial menuju kebebasan sejati.',
+    photo: ''
+};
+
+function loadProfileData() {
+    // 1. Try LocalStorage then Firebase
+    const savedLocal = localStorage.getItem('ditfur_profile_data');
+    let profile = DEFAULT_PROFILE;
+    if (savedLocal) {
+        try {
+            profile = { ...DEFAULT_PROFILE, ...JSON.parse(savedLocal) };
+        } catch(e) {}
+    }
+
+    applyProfileToUI(profile);
+
+    // Sync from Firebase settings
+    try {
+        if (typeof settingsRef !== 'undefined' && settingsRef) {
+            settingsRef.child('profile').once('value').then(snap => {
+                const fbData = snap.val();
+                if (fbData) {
+                    const merged = { ...DEFAULT_PROFILE, ...fbData };
+                    localStorage.setItem('ditfur_profile_data', JSON.stringify(merged));
+                    applyProfileToUI(merged);
+                }
+            }).catch(console.warn);
+        }
+    } catch(err) {
+        console.warn("Sync Firebase profile:", err);
+    }
+}
+
+function applyProfileToUI(profile) {
+    // 1. Update text displays in Profile Tab
+    const dNama = document.getElementById('profileDisplayNama');
+    if (dNama) dNama.textContent = profile.namaLengkap || 'Aditya Pratama';
+
+    const dGelar = document.getElementById('profileDisplayGelar');
+    if (dGelar) dGelar.textContent = profile.gelar || 'ROYAL ELITE VIP';
+
+    const dVault = document.getElementById('profileDisplayVault');
+    if (dVault) dVault.textContent = profile.vault || 'Aditya Financial Vault';
+
+    const dBio = document.getElementById('profileDisplayBio');
+    if (dBio) dBio.textContent = profile.bio ? `"${profile.bio}"` : '';
+
+    // 2. Populate Edit Form Inputs
+    const inNama = document.getElementById('inputProfileNama');
+    if (inNama) inNama.value = profile.namaLengkap || '';
+
+    const inGelar = document.getElementById('inputProfileGelar');
+    if (inGelar) inGelar.value = profile.gelar || '';
+
+    const inVault = document.getElementById('inputProfileVault');
+    if (inVault) inVault.value = profile.vault || '';
+
+    const inKontak = document.getElementById('inputProfileKontak');
+    if (inKontak) inKontak.value = profile.kontak || '';
+
+    const inBio = document.getElementById('inputProfileBio');
+    if (inBio) inBio.value = profile.bio || '';
+
+    // 3. Update Header & Sidebar Texts
+    const headerGreeting = document.getElementById('headerGreetingNama');
+    if (headerGreeting) headerGreeting.textContent = profile.namaLengkap || 'Aditya Pratama';
+
+    const sidebarBrand = document.getElementById('sidebarBrandTitle');
+    if (sidebarBrand) sidebarBrand.textContent = profile.vault || 'Adit Financial';
+
+    // 4. Update Avatar Photo
+    const avatarImg = document.getElementById('profileAvatarImg');
+    const avatarMonogram = document.getElementById('profileAvatarMonogram');
+    const btnHapusFoto = document.getElementById('btnHapusFoto');
+
+    const photoUrl = profile.photo || localStorage.getItem('ditfur_profile_photo') || '';
+
+    if (photoUrl) {
+        if (avatarImg) {
+            avatarImg.src = photoUrl;
+            avatarImg.classList.remove('hidden');
+        }
+        if (avatarMonogram) avatarMonogram.classList.add('hidden');
+        if (btnHapusFoto) {
+            btnHapusFoto.classList.remove('hidden');
+            btnHapusFoto.classList.add('flex');
+        }
+        // Update header & sidebar avatar images if any
+        document.querySelectorAll('.user-avatar-sync').forEach(el => {
+            el.src = photoUrl;
+            el.classList.remove('hidden');
+        });
+    } else {
+        if (avatarImg) {
+            avatarImg.src = '';
+            avatarImg.classList.add('hidden');
+        }
+        if (avatarMonogram) {
+            avatarMonogram.textContent = (profile.namaLengkap || 'A').charAt(0).toUpperCase();
+            avatarMonogram.classList.remove('hidden');
+        }
+        if (btnHapusFoto) {
+            btnHapusFoto.classList.add('hidden');
+            btnHapusFoto.classList.remove('flex');
+        }
+    }
+}
+
+function handleProfilePhotoUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        showToast("Pilih file gambar yang valid (JPG, PNG, WebP)!", "warning");
+        return;
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+        showToast("Ukuran foto maksimal 3MB!", "error");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+        const base64 = evt.target.result;
+        
+        // Save to LocalStorage
+        localStorage.setItem('ditfur_profile_photo', base64);
+        
+        let profile = DEFAULT_PROFILE;
+        try {
+            profile = { ...DEFAULT_PROFILE, ...(JSON.parse(localStorage.getItem('ditfur_profile_data') || '{}')) };
+        } catch(err) {}
+        profile.photo = base64;
+        localStorage.setItem('ditfur_profile_data', JSON.stringify(profile));
+
+        // Save to Firebase
+        try {
+            if (typeof settingsRef !== 'undefined' && settingsRef) {
+                settingsRef.child('profile/photo').set(base64);
+            }
+        } catch(err) {
+            console.warn("Gagal simpan foto ke Firebase:", err);
+        }
+
+        applyProfileToUI(profile);
+        showToast("Foto profil VIP berhasil diperbarui!", "success");
+    };
+    reader.readAsDataURL(file);
+}
+
+function handleHapusFotoProfil() {
+    localStorage.removeItem('ditfur_profile_photo');
+    let profile = DEFAULT_PROFILE;
+    try {
+        profile = { ...DEFAULT_PROFILE, ...(JSON.parse(localStorage.getItem('ditfur_profile_data') || '{}')) };
+    } catch(err) {}
+    profile.photo = '';
+    localStorage.setItem('ditfur_profile_data', JSON.stringify(profile));
+
+    try {
+        if (typeof settingsRef !== 'undefined' && settingsRef) {
+            settingsRef.child('profile/photo').remove();
+        }
+    } catch(err) {
+        console.warn("Gagal hapus foto Firebase:", err);
+    }
+
+    applyProfileToUI(profile);
+    showToast("Foto profil telah direset ke monogram awal.", "info");
+}
+
+async function handleSimpanProfil(e) {
+    e.preventDefault();
+    const nama = document.getElementById('inputProfileNama').value.trim();
+    const gelar = document.getElementById('inputProfileGelar').value.trim() || 'ROYAL ELITE VIP';
+    const vault = document.getElementById('inputProfileVault').value.trim() || 'Aditya Financial Vault';
+    const kontak = document.getElementById('inputProfileKontak').value.trim();
+    const bio = document.getElementById('inputProfileBio').value.trim();
+
+    if (!nama) {
+        showToast("Nama lengkap wajib diisi!", "warning");
+        return;
+    }
+
+    const currentPhoto = localStorage.getItem('ditfur_profile_photo') || '';
+    const newProfile = {
+        namaLengkap: nama,
+        gelar: gelar,
+        vault: vault,
+        kontak: kontak,
+        bio: bio,
+        photo: currentPhoto
+    };
+
+    // Save locally
+    localStorage.setItem('ditfur_profile_data', JSON.stringify(newProfile));
+
+    // Save to Firebase
+    try {
+        if (typeof settingsRef !== 'undefined' && settingsRef) {
+            await settingsRef.child('profile').update({
+                namaLengkap: nama,
+                gelar: gelar,
+                vault: vault,
+                kontak: kontak,
+                bio: bio
+            });
+        }
+    } catch(err) {
+        console.warn("Gagal simpan profil ke Firebase:", err);
+    }
+
+    applyProfileToUI(newProfile);
+
+    Swal.fire({
+        icon: 'success',
+        title: 'Profil VIP Berhasil Diperbarui!',
+        text: 'Identitas, gelar, dan informasi personal vault Anda telah aktif dan tersinkronisasi.',
+        background: '#0f172a',
+        color: '#f8fafc',
+        confirmButtonColor: '#f59e0b'
+    });
+}
+
+window.handleProfilePhotoUpload = handleProfilePhotoUpload;
+window.handleHapusFotoProfil = handleHapusFotoProfil;
+window.handleSimpanProfil = handleSimpanProfil;
+window.loadProfileData = loadProfileData;

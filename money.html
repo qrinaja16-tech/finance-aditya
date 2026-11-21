@@ -216,6 +216,9 @@
     <!-- ============================================================== -->
     <!-- LEFT SIDEBAR NAVIGATION (FIXED ON LAPTOP, DRAWER ON MOBILE)    -->
     <!-- ============================================================== -->
+    <!-- Mobile Sidebar Overlay Backdrop -->
+    <div id="mobileSidebarOverlay" onclick="closeMobileSidebar()" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm hidden lg:hidden transition-all duration-300"></div>
+
     <aside id="sidebarNav" class="fixed top-0 bottom-0 left-0 w-64 bg-[#0c101c] border-r border-slate-800/80 p-5 flex flex-col justify-between z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out lg:sticky lg:h-screen lg:shrink-0">
         
         <!-- Sidebar Top: Brand & Close Button (Mobile) -->
@@ -453,9 +456,9 @@
 
                     <div class="flex items-center gap-2 flex-wrap">
                         <button type="button" onclick="bukaModalTambahDompet()" 
-                            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition shadow-lg shadow-cyan-500/25 active:scale-95">
-                            <i class="fa-solid fa-plus-circle text-xs"></i> Tambah Dompet
-                        </button>
+            class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 hover:from-amber-300 hover:to-yellow-500 text-slate-950 font-black text-xs flex items-center gap-1.5 transition shadow-lg shadow-amber-500/25 active:scale-95 cursor-pointer z-10">
+            <i class="fa-solid fa-circle-plus text-xs"></i> Tambah Dompet
+        </button>
                         <button type="button" onclick="switchTab('dompet')" 
                             class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-cyan-500/40 text-slate-300 hover:text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
                             <i class="fa-solid fa-vault text-cyan-400"></i> Brankas Akun
@@ -515,19 +518,19 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h3 class="text-base font-extrabold text-white">Dompet & Sumber Dana</h3>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Multi-Wallet</span>
+                            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-vault text-amber-400"></i> Manajemen Brankas & Dompet
+                            </h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/10 text-amber-300 border border-amber-500/30">ELITE MULTI-WALLET</span>
                         </div>
-                        <p class="text-xs text-slate-400">Kelola saldo Cash, DANA, BNI, GOPAY, dan lemari secara mandiri.</p>
+                        <p class="text-xs text-slate-400">Kustomisasi nama, warna, nomor akun, tambah dompet baru, atau hapus dompet yang bersaldo Rp 0.</p>
                     </div>
 
-                    <button type="button" onclick="switchTab('dompet')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-1.5 self-start sm:self-auto transition shadow-sm">
-                        <i class="fa-solid fa-circle-plus text-xs"></i> Atur Saldo Dompet
+                    <button type="button" onclick="bukaModalTambahDompet()" 
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 hover:from-amber-300 hover:to-yellow-500 text-slate-950 font-black text-xs flex items-center gap-1.5 transition shadow-lg shadow-amber-500/25 active:scale-95 cursor-pointer z-10 self-start sm:self-auto">
+                        <i class="fa-solid fa-circle-plus text-xs"></i> Tambah Dompet Baru
                     </button>
-                </div>
-
-                <!-- 5 Colorful Vibrant Wallet Cards Matching Screenshot -->
-                <div id="dompetWalletsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                </div><div id="dompetWalletsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                     <!-- Rendered dynamically via renderSaldoTable() -->
                 </div>
             </section>
@@ -856,58 +859,144 @@
             <!-- TAB 7: PROFIL & IDENTITAS VAULT                                -->
             <!-- ============================================================== -->
             <div id="tab-profil" class="tab-content hidden space-y-7">
-                <div class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-6">
-                    <div class="flex items-center gap-4 pb-4 border-b border-slate-800">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-purple-500/30">
-                            A
+                <!-- PROFILE MAIN CARD (ROYAL ELITE VIP) -->
+                <div class="p-6 sm:p-8 rounded-3xl bg-[#0f172a]/95 border border-amber-500/30 shadow-2xl shadow-amber-950/20 space-y-6">
+                    
+                    <!-- Top Profile Banner & Avatar Uploader -->
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 pb-6 border-b border-slate-800">
+                        <div class="relative group">
+                            <!-- Avatar Display (Image or Monogram) -->
+                            <div id="profileAvatarDisplay" class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-amber-500 via-yellow-500 to-amber-600 p-1 shadow-xl shadow-amber-500/30 overflow-hidden flex items-center justify-center">
+                                <img id="profileAvatarImg" src="" alt="Profile" class="w-full h-full object-cover rounded-[20px] hidden">
+                                <div id="profileAvatarMonogram" class="w-full h-full bg-slate-950 rounded-[20px] flex items-center justify-center text-amber-400 text-3xl font-black">
+                                    A
+                                </div>
+                            </div>
+                            
+                            <!-- Camera Overlay Button -->
+                            <button type="button" onclick="document.getElementById('profilePhotoInput').click()" title="Ganti Foto Profil"
+                                class="absolute -bottom-1 -right-1 w-8 h-8 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center transition shadow-lg shadow-amber-500/40">
+                                <i class="fa-solid fa-camera text-xs"></i>
+                            </button>
+                            <input type="file" id="profilePhotoInput" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden">
                         </div>
+
+                        <div class="text-center sm:text-left flex-1 space-y-1.5">
+                            <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                                <h3 class="text-xl font-black text-white" id="profileDisplayNama">Aditya Pratama</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
+                                    <i class="fa-solid fa-crown text-[9px] text-amber-400"></i> <span id="profileDisplayGelar">ROYAL ELITE VIP</span>
+                                </span>
+                            </div>
+                            <p class="text-xs text-amber-300/80 font-medium" id="profileDisplayVault">Aditya Financial Vault</p>
+                            <p class="text-[11px] text-slate-400 italic max-w-lg" id="profileDisplayBio">"Disiplin finansial menuju kebebasan sejati."</p>
+                            
+                            <div class="pt-2 flex items-center justify-center sm:justify-start gap-2">
+                                <button type="button" onclick="document.getElementById('profilePhotoInput').click()"
+                                    class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-upload text-[10px]"></i> Upload Foto
+                                </button>
+                                <button type="button" onclick="handleHapusFotoProfil()" id="btnHapusFoto"
+                                    class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-trash text-[10px]"></i> Hapus Foto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PROFILE CRUD FORM -->
+                    <form id="profileForm" onsubmit="handleSimpanProfil(event)" class="space-y-4">
+                        <div class="flex items-center justify-between pb-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-pen"></i> Form Edit Identitas & Profil VIP
+                            </span>
+                            <span class="text-[11px] text-slate-400">Sinkronisasi Cloud Real-time</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap Pemilik:</label>
+                                <input type="text" id="inputProfileNama" required placeholder="Contoh: Aditya Pratama"
+                                    class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400 shadow-inner">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Gelar / Panggilan VIP:</label>
+                                <input type="text" id="inputProfileGelar" placeholder="Contoh: Royal Wealth Master / Sultan"
+                                    class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400 shadow-inner">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Suite / Vault Keuangan:</label>
+                                <input type="text" id="inputProfileVault" placeholder="Contoh: Aditya Financial Vault"
+                                    class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400 shadow-inner">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Nomor Kontak / WhatsApp:</label>
+                                <input type="text" id="inputProfileKontak" placeholder="Contoh: 0851-****-1609"
+                                    class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400 shadow-inner">
+                            </div>
+                        </div>
+
                         <div>
-                            <h3 class="text-lg font-extrabold text-white">Aditya Financial Vault</h3>
-                            <p class="text-xs text-slate-400">Arsinta Chick Alfionita • VIP Personal Vault</p>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Motto / Prinsip Finansial:</label>
+                            <textarea id="inputProfileBio" rows="2" placeholder="Tuliskan prinsip atau tujuan finansial Anda..."
+                                class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400 shadow-inner"></textarea>
+                        </div>
+
+                        <div class="flex justify-end pt-2">
+                            <button type="submit"
+                                class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 hover:from-amber-300 hover:to-yellow-500 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg shadow-amber-500/25 transition active:scale-95">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Profil VIP
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Security Info Grid -->
+                    <div class="pt-4 border-t border-slate-800">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                                <span class="text-[11px] text-slate-400 font-semibold">Tingkat Enkripsi:</span>
+                                <div class="text-xs font-extrabold text-emerald-400 mt-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-shield-halved"></i> SHA-256 Elite
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                                <span class="text-[11px] text-slate-400 font-semibold">Durasi Auto-Lock:</span>
+                                <div class="text-xs font-extrabold text-amber-400 mt-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-stopwatch"></i> 20 Detik Auto-Lock
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                                <span class="text-[11px] text-slate-400 font-semibold">PIN Keamanan:</span>
+                                <div class="text-xs font-extrabold text-amber-300 mt-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-key"></i> 4-Digit Numeric PIN
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                                <span class="text-[11px] text-slate-400 font-semibold">Otoritas Ganti PIN:</span>
+                                <div class="text-xs font-extrabold text-cyan-400 mt-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-lock"></i> Master Secret Code
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                            <span class="text-xs text-slate-400 font-semibold">Tingkat Enkripsi:</span>
-                            <div class="text-sm font-extrabold text-emerald-400 mt-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-shield-halved"></i> SHA-256 Cloud Shield
-                            </div>
-                        </div>
-
-                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                            <span class="text-xs text-slate-400 font-semibold">Durasi Auto-Lock:</span>
-                            <div class="text-sm font-extrabold text-amber-400 mt-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-stopwatch"></i> 20 Detik Auto-Lock
-                            </div>
-                        </div>
-
-                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                            <span class="text-xs text-slate-400 font-semibold">PIN Keamanan:</span>
-                            <div class="text-sm font-extrabold text-purple-400 mt-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-key"></i> 4-Digit Numeric PIN
-                            </div>
-                        </div>
-
-                        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                            <span class="text-xs text-slate-400 font-semibold">Pemulihan & Ganti PIN:</span>
-                            <div class="text-sm font-extrabold text-cyan-400 mt-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-lock"></i> Master Secret Code Shield
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 flex flex-wrap gap-3">
+                    <div class="pt-2 flex flex-wrap gap-3">
                         <button type="button" onclick="bukaModalGantiPin()"
-                            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition shadow-md shadow-amber-500/20">
+                            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-2 transition shadow-md shadow-amber-500/20 active:scale-95">
                             <i class="fa-solid fa-key"></i> Ganti PIN 4 Digit
                         </button>
                         <button type="button" onclick="bukaHubungi()"
-                            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs flex items-center gap-2 transition">
-                            <i class="fa-solid fa-headset"></i> Hubungi Adit
+                            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs flex items-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-headset text-amber-400"></i> Hubungi Adit
                         </button>
                         <button type="button" onclick="handleLogout()"
-                            class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center gap-2 transition">
+                            class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center gap-2 transition active:scale-95">
                             <i class="fa-solid fa-power-off"></i> Kunci Sesi
                         </button>
                     </div>
