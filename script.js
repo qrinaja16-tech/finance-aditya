@@ -166,9 +166,17 @@ let currentParsedList = [];
 
 const MONTH_NAMES = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-const AKUN_SALDO = {
+const DEFAULT_WALLETS = {
+    'CASH': { nama: 'Cash (Tunai)', tipe: 'CASH', norek: 'DOMPET FISIK', color: 'emerald', icon: 'fa-money-bill-wave' },
+    'DANA': { nama: 'E-Wallet DANA', tipe: 'EWALLET', norek: '0851-****-1609', color: 'blue', icon: 'fa-mobile-screen' },
+    'BNI': { nama: 'Bank BNI', tipe: 'BANK', norek: 'BANK UTAMA', color: 'orange', icon: 'fa-building-columns' },
+    'GOPAY': { nama: 'E-Wallet GOPAY', tipe: 'EWALLET', norek: 'E-WALLET', color: 'violet', icon: 'fa-motorcycle' },
+    'LEMARI': { nama: 'Di Lemari', tipe: 'SIMPANAN', norek: 'BRANKAS SIMPANAN', color: 'purple', icon: 'fa-box-archive' }
+};
+
+let AKUN_SALDO = {
     'CASH': 'Cash (Tunai)',
-    'LEMARI': 'Di Lemari', 
+    'LEMARI': 'Di Lemari',
     'BNI': 'Bank BNI',
     'DANA': 'E-Wallet DANA',
     'GOPAY': 'E-Wallet GOPAY'
@@ -1359,16 +1367,30 @@ function listenForSaldo() {
 
 function initializeSaldoAccounts() {
     let updates = {};
-    for (const key in AKUN_SALDO) {
+    for (const key in DEFAULT_WALLETS) {
         if (!allSaldoData[key]) {
             updates[key] = {
-                nama: AKUN_SALDO[key],
-                saldo: 0
+                nama: DEFAULT_WALLETS[key].nama,
+                saldo: 0,
+                tipe: DEFAULT_WALLETS[key].tipe,
+                norek: DEFAULT_WALLETS[key].norek,
+                color: DEFAULT_WALLETS[key].color,
+                icon: DEFAULT_WALLETS[key].icon
             };
+        } else {
+            // Keep existing data, ensure attributes exist
+            if (!allSaldoData[key].color) updates[key + '/color'] = DEFAULT_WALLETS[key].color;
+            if (!allSaldoData[key].norek) updates[key + '/norek'] = DEFAULT_WALLETS[key].norek;
+            if (!allSaldoData[key].tipe) updates[key + '/tipe'] = DEFAULT_WALLETS[key].tipe;
         }
     }
     if (Object.keys(updates).length > 0) {
         saldoRef.update(updates).catch(console.error);
+    }
+    
+    // Sync AKUN_SALDO lookup dictionary
+    for (const k in allSaldoData) {
+        AKUN_SALDO[k] = allSaldoData[k].nama || k;
     }
 }
 
@@ -1400,9 +1422,10 @@ function updateSaldo(akunKey, nominal, operation) {
 
 function calculateTotalSaldoGabungan() {
     let total = 0;
-    for (const key in AKUN_SALDO) {
-        if (allSaldoData[key] && !isNaN(allSaldoData[key].saldo)) {
-            total += Number(allSaldoData[key].saldo);
+    for (const key in allSaldoData) {
+        const item = allSaldoData[key];
+        if (item && !isNaN(item.saldo)) {
+            total += Number(item.saldo);
         }
     }
     const formatted = formatRupiah(total);
@@ -1413,72 +1436,462 @@ function calculateTotalSaldoGabungan() {
     if (totalLikuid) totalLikuid.textContent = formatted;
 }
 
+// WALLET THEME GRADIENT CONFIGURATOR (VIP PRO CYBER/FINTECH)
+function getWalletThemeClasses(colorKey) {
+    switch (colorKey) {
+        case 'emerald':
+            return {
+                bg: 'bg-gradient-to-br from-emerald-600 via-teal-700 to-emerald-900 border-emerald-500/40 shadow-emerald-950/50',
+                badge: 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30',
+                accent: 'text-emerald-300'
+            };
+        case 'blue':
+            return {
+                bg: 'bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-950 border-sky-500/40 shadow-blue-950/50',
+                badge: 'bg-blue-950/60 text-sky-300 border-sky-500/30',
+                accent: 'text-sky-300'
+            };
+        case 'orange':
+            return {
+                bg: 'bg-gradient-to-br from-orange-500 via-amber-600 to-amber-950 border-orange-500/40 shadow-orange-950/50',
+                badge: 'bg-amber-950/60 text-orange-300 border-orange-500/30',
+                accent: 'text-orange-300'
+            };
+        case 'violet':
+            return {
+                bg: 'bg-gradient-to-br from-purple-600 via-indigo-700 to-purple-950 border-purple-500/40 shadow-purple-950/50',
+                badge: 'bg-purple-950/60 text-purple-300 border-purple-500/30',
+                accent: 'text-purple-300'
+            };
+        case 'purple':
+            return {
+                bg: 'bg-gradient-to-br from-fuchsia-700 via-purple-800 to-slate-950 border-fuchsia-500/40 shadow-fuchsia-950/50',
+                badge: 'bg-purple-950/60 text-fuchsia-300 border-fuchsia-500/30',
+                accent: 'text-fuchsia-300'
+            };
+        case 'gold':
+            return {
+                bg: 'bg-gradient-to-br from-amber-500 via-yellow-600 to-amber-950 border-amber-400/50 shadow-amber-950/50',
+                badge: 'bg-amber-950/60 text-yellow-300 border-yellow-400/40',
+                accent: 'text-yellow-300'
+            };
+        case 'rose':
+            return {
+                bg: 'bg-gradient-to-br from-rose-600 via-red-700 to-rose-950 border-rose-500/40 shadow-rose-950/50',
+                badge: 'bg-rose-950/60 text-rose-300 border-rose-500/30',
+                accent: 'text-rose-300'
+            };
+        case 'cyan':
+        default:
+            return {
+                bg: 'bg-gradient-to-br from-cyan-600 via-teal-700 to-slate-950 border-cyan-500/40 shadow-cyan-950/50',
+                badge: 'bg-cyan-950/60 text-cyan-300 border-cyan-500/30',
+                accent: 'text-cyan-300'
+            };
+    }
+}
+
+function getWalletIcon(tipe, key) {
+    if (key === 'CASH') return 'fa-money-bill-wave';
+    if (key === 'LEMARI') return 'fa-box-archive';
+    if (key === 'BNI') return 'fa-building-columns';
+    if (key === 'DANA') return 'fa-mobile-screen';
+    if (key === 'GOPAY') return 'fa-motorcycle';
+
+    if (tipe === 'BANK') return 'fa-building-columns';
+    if (tipe === 'EWALLET') return 'fa-mobile-screen-button';
+    if (tipe === 'CASH') return 'fa-money-bill-1';
+    if (tipe === 'SIMPANAN') return 'fa-vault';
+    return 'fa-wallet';
+}
+
 function renderSaldoTable() {
-    // 1. Update 5 Colorful Multi-Wallet Cards on Dashboard & Dompet
-    const walletKeys = ['CASH', 'DANA', 'BNI', 'GOPAY', 'LEMARI'];
-    walletKeys.forEach(key => {
-        const val = (allSaldoData[key] && !isNaN(allSaldoData[key].saldo)) ? Number(allSaldoData[key].saldo) : 0;
-        const formatted = formatRupiah(val);
-        
-        // Update all elements matching the wallet ID
-        const els = document.querySelectorAll('#cardSaldo_' + key);
-        els.forEach(el => el.textContent = formatted);
-        
-        const singleEl = document.getElementById('cardSaldo_' + key);
-        if (singleEl) singleEl.textContent = formatted;
+    // 1. Sync lookup dict
+    for (const k in allSaldoData) {
+        AKUN_SALDO[k] = allSaldoData[k].nama || k;
+    }
+
+    const walletKeys = Object.keys(allSaldoData);
+    
+    // Sort keys: Default standard keys first, then custom keys
+    const defaultPriority = ['CASH', 'DANA', 'BNI', 'GOPAY', 'LEMARI'];
+    walletKeys.sort((a, b) => {
+        const idxA = defaultPriority.indexOf(a);
+        const idxB = defaultPriority.indexOf(b);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return a.localeCompare(b);
     });
 
-    // 2. Update Brankas Table (saldoTableBody)
+    // 2. Generate Dynamic VIP Cards HTML for Dashboard & Dompet
+    const dashContainer = document.getElementById('dashboardWalletsGrid');
+    const dompetContainer = document.getElementById('dompetWalletsGrid');
+
+    let cardsHtml = '';
+    walletKeys.forEach(key => {
+        const item = allSaldoData[key] || {};
+        const nama = item.nama || AKUN_SALDO[key] || key;
+        const saldoVal = (item && !isNaN(item.saldo)) ? Number(item.saldo) : 0;
+        const formatted = formatRupiah(saldoVal);
+        const colorKey = item.color || (DEFAULT_WALLETS[key]?.color) || 'cyan';
+        const theme = getWalletThemeClasses(colorKey);
+        const icon = item.icon || getWalletIcon(item.tipe, key);
+        const norek = item.norek || (DEFAULT_WALLETS[key]?.norek) || (item.tipe || 'WALLET');
+
+        cardsHtml += `
+        <div class="relative overflow-hidden p-5 rounded-3xl ${theme.bg} text-white shadow-xl flex flex-col justify-between space-y-4 border transition duration-300 hover:scale-[1.02]">
+            <!-- Decorative Microchip & Card Circuit Lines -->
+            <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-white/5 blur-xl pointer-events-none"></div>
+
+            <div>
+                <!-- Top Row: Badge & Action Toolbar -->
+                <div class="flex items-center justify-between text-[11px] mb-2 font-bold gap-2">
+                    <span class="px-2 py-0.5 rounded-full ${theme.badge} border backdrop-blur-sm tracking-wider uppercase truncate max-w-[140px]">
+                        ${norek}
+                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="bukaModalEditDompet('${key}')" title="Kustomisasi Dompet"
+                            class="w-6 h-6 rounded-lg bg-black/25 hover:bg-black/40 text-white/80 hover:text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-gear text-[10px]"></i>
+                        </button>
+                        <button type="button" onclick="handleHapusDompet('${key}')" title="Hapus Dompet (Wajib Saldo Rp 0)"
+                            class="w-6 h-6 rounded-lg bg-black/25 hover:bg-rose-500/40 text-white/80 hover:text-rose-200 flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash-can text-[10px]"></i>
+                        </button>
+                        <i class="fa-solid ${icon} opacity-80 ml-1"></i>
+                    </div>
+                </div>
+
+                <!-- Middle: Wallet Name & Live Saldo -->
+                <div class="text-xs font-semibold text-white/90 truncate">${nama}</div>
+                <div class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-white saldo-value" id="cardSaldo_${key}">
+                    ${formatted}
+                </div>
+            </div>
+
+            <!-- Bottom Row: Quick Actions -->
+            <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
+                <button type="button" onclick="handleManualEditSaldo('${key}')" class="hover:underline opacity-95 font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-pen text-[9px]"></i> Set Saldo
+                </button>
+                <button type="button" onclick="quickTransferFrom('${key}')" class="hover:underline font-extrabold flex items-center gap-1 ${theme.accent}">
+                    Transfer <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </button>
+            </div>
+        </div>
+        `;
+    });
+
+    if (dashContainer) dashContainer.innerHTML = cardsHtml;
+    if (dompetContainer) dompetContainer.innerHTML = cardsHtml;
+
+    // 3. Update Brankas Table (saldoTableBody)
     const tbody = document.getElementById('saldoTableBody');
     if (tbody) {
         tbody.innerHTML = '';
-        const orderedKeys = ['CASH', 'LEMARI', 'BNI', 'DANA', 'GOPAY'];
-        orderedKeys.forEach(key => {
-            const data = allSaldoData[key] || { nama: AKUN_SALDO[key] || key, saldo: 0 };
+        walletKeys.forEach(key => {
+            const item = allSaldoData[key] || {};
+            const nama = item.nama || AKUN_SALDO[key] || key;
+            const saldoVal = (item && !isNaN(item.saldo)) ? Number(item.saldo) : 0;
+            const norek = item.norek || (DEFAULT_WALLETS[key]?.norek) || (item.tipe || 'Dompet');
+            const icon = item.icon || getWalletIcon(item.tipe, key);
+            const colorKey = item.color || (DEFAULT_WALLETS[key]?.color) || 'cyan';
+            const theme = getWalletThemeClasses(colorKey);
+
             const row = tbody.insertRow();
             row.className = "hover:bg-slate-800/40 transition border-b border-slate-800/50";
-            
-            let iconClass = 'fa-wallet';
-            let iconColor = 'text-cyan-400';
-            if (key === 'CASH') { iconClass = 'fa-money-bill-1'; iconColor = 'text-emerald-400'; }
-            else if (key === 'LEMARI') { iconClass = 'fa-box-archive'; iconColor = 'text-amber-400'; }
-            else if (key === 'BNI') { iconClass = 'fa-building-columns'; iconColor = 'text-orange-400'; }
-            else if (key === 'DANA') { iconClass = 'fa-mobile-screen-button'; iconColor = 'text-blue-400'; }
-            else if (key === 'GOPAY') { iconClass = 'fa-motorcycle'; iconColor = 'text-teal-400'; }
 
+            // Col 1: Akun
             const akunCell = row.insertCell();
             akunCell.className = "py-3.5 px-4 font-semibold text-white flex items-center gap-2.5 text-xs";
-            akunCell.innerHTML = `<i class="fa-solid ${iconClass} ${iconColor} text-sm"></i> <span>${data.nama || AKUN_SALDO[key]}</span>`;
-            
+            akunCell.innerHTML = `<div class="w-7 h-7 rounded-lg ${theme.badge} border flex items-center justify-center shrink-0">
+                <i class="fa-solid ${icon} text-xs"></i>
+            </div>
+            <span class="truncate">${nama}</span>`;
+
+            // Col 2: Tipe & Info
+            const infoCell = row.insertCell();
+            infoCell.className = "py-3.5 px-4 text-xs text-slate-400";
+            infoCell.innerHTML = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-medium text-[11px] border border-slate-700/80">${norek}</span>`;
+
+            // Col 3: Saldo Riil
             const saldoCell = row.insertCell();
             saldoCell.className = "py-3.5 px-4 text-right font-extrabold text-cyan-400 text-xs saldo-value";
-            saldoCell.textContent = formatRupiah(data.saldo || 0);
-            
+            saldoCell.textContent = formatRupiah(saldoVal);
+
+            // Col 4: Aksi (Edit Saldo, Edit Info, Hapus)
             const aksiCell = row.insertCell();
             aksiCell.className = "py-3.5 px-4 text-center";
             aksiCell.innerHTML = `
-                <button type="button" onclick="handleManualEditSaldo('${key}')" title="Set Saldo ${data.nama || key}"
-                        class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition flex items-center gap-1 mx-auto">
-                    <i class="fa-solid fa-pen text-[10px]"></i> Edit
-                </button>
+                <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                    <button type="button" onclick="handleManualEditSaldo('${key}')" title="Set Saldo Riil"
+                        class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-white border border-slate-700 text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-pen text-[10px]"></i> Saldo
+                    </button>
+                    <button type="button" onclick="bukaModalEditDompet('${key}')" title="Edit Pengaturan Dompet"
+                        class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-gear text-[10px]"></i> Info
+                    </button>
+                    <button type="button" onclick="handleHapusDompet('${key}')" title="Hapus Dompet (Wajib Rp 0)"
+                        class="px-2.5 py-1 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 border border-rose-500/30 text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can text-[10px]"></i> Hapus
+                    </button>
+                </div>
             `;
         });
     }
 
-    // 3. Always Calculate and Display Total Net Worth
+    // 4. Update All Dropdown Options in Forms
+    updateAllWalletDropdowns();
+
+    // 5. Always Calculate and Display Total Net Worth
     calculateTotalSaldoGabungan();
+}
+
+// SYNC ALL TRANSACTION AND TRANSFER DROPDOWNS DYNAMICALLY
+function updateAllWalletDropdowns() {
+    const walletKeys = Object.keys(allSaldoData);
+    if (walletKeys.length === 0) return;
+
+    const dropdownIds = [
+        'mutasiSumber', 'mutasiTujuan', 'editMutasiSumber', 'editMutasiTujuan',
+        'subMetode', 'editSubMetode', 'targetAkun'
+    ];
+
+    dropdownIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const currentVal = el.value;
+        el.innerHTML = '';
+
+        walletKeys.forEach(k => {
+            const w = allSaldoData[k] || {};
+            const opt = document.createElement('option');
+            opt.value = k;
+            opt.textContent = w.nama || AKUN_SALDO[k] || k;
+            el.appendChild(opt);
+        });
+
+        if (currentVal && walletKeys.includes(currentVal)) {
+            el.value = currentVal;
+        } else if (id === 'mutasiTujuan' || id === 'editMutasiTujuan') {
+            // Pick second option if available
+            if (walletKeys.length > 1) el.selectedIndex = 1;
+        }
+    });
+}
+
+// TAMBAH DOMPET BARU
+function bukaModalTambahDompet() {
+    const form = document.getElementById('tambahDompetForm');
+    if (form) form.reset();
+    const saldoInput = document.getElementById('tambahDompetSaldo');
+    if (saldoInput) saldoInput.value = '0';
+
+    const modal = document.getElementById('modalTambahDompet');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+}
+
+function tutupModalTambahDompet() {
+    const modal = document.getElementById('modalTambahDompet');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+}
+
+async function handleTambahDompet(e) {
+    e.preventDefault();
+    const namaInput = document.getElementById('tambahDompetNama');
+    const tipeInput = document.getElementById('tambahDompetTipe');
+    const colorInput = document.getElementById('tambahDompetColor');
+    const norekInput = document.getElementById('tambahDompetNorek');
+    const saldoInput = document.getElementById('tambahDompetSaldo');
+
+    const nama = namaInput ? namaInput.value.trim() : '';
+    if (!nama) {
+        showToast("Nama dompet wajib diisi!", "warning");
+        return;
+    }
+
+    const tipe = tipeInput ? tipeInput.value : 'BANK';
+    const color = colorInput ? colorInput.value : 'cyan';
+    const norek = norekInput ? norekInput.value.trim() : tipe;
+    const rawSaldo = saldoInput ? saldoInput.value.replace(/[^0-9]/g, '') : '0';
+    const saldo = parseFloat(rawSaldo) || 0;
+
+    // Generate unique key
+    const sanitized = nama.toUpperCase().replace(/[^A-Z0-9]/g, '_').substring(0, 15);
+    const uniqueKey = sanitized + '_' + Date.now().toString().slice(-4);
+
+    const newWalletData = {
+        nama: nama,
+        tipe: tipe,
+        color: color,
+        norek: norek || tipe,
+        saldo: saldo,
+        icon: getWalletIcon(tipe, uniqueKey)
+    };
+
+    try {
+        await saldoRef.child(uniqueKey).set(newWalletData);
+        AKUN_SALDO[uniqueKey] = nama;
+        tutupModalTambahDompet();
+
+        Swal.fire({
+            icon: 'success',
+            title: 'Dompet Berhasil Ditambahkan!',
+            html: `Dompet <strong>"${nama}"</strong> berhasil diaktifkan dengan saldo awal <strong>${formatRupiah(saldo)}</strong>.`,
+            background: '#0f172a',
+            color: '#f8fafc',
+            confirmButtonColor: '#06b6d4'
+        });
+    } catch (err) {
+        console.error("Gagal menambah dompet:", err);
+        showToast("Gagal menambah dompet: " + err.message, "error");
+    }
+}
+
+// EDIT DETAIL DOMPET
+function bukaModalEditDompet(key) {
+    const item = allSaldoData[key];
+    if (!item) return;
+
+    document.getElementById('editDompetKey').value = key;
+    document.getElementById('editDompetNama').value = item.nama || key;
+    document.getElementById('editDompetTipe').value = item.tipe || 'BANK';
+    document.getElementById('editDompetColor').value = item.color || 'cyan';
+    document.getElementById('editDompetNorek').value = item.norek || '';
+
+    const modal = document.getElementById('modalEditDompet');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+}
+
+function tutupModalEditDompet() {
+    const modal = document.getElementById('modalEditDompet');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+}
+
+async function handleSimpanEditDompet(e) {
+    e.preventDefault();
+    const key = document.getElementById('editDompetKey').value;
+    if (!key || !allSaldoData[key]) return;
+
+    const nama = document.getElementById('editDompetNama').value.trim();
+    const tipe = document.getElementById('editDompetTipe').value;
+    const color = document.getElementById('editDompetColor').value;
+    const norek = document.getElementById('editDompetNorek').value.trim();
+
+    if (!nama) {
+        showToast("Nama dompet tidak boleh kosong!", "warning");
+        return;
+    }
+
+    try {
+        await saldoRef.child(key).update({
+            nama: nama,
+            tipe: tipe,
+            color: color,
+            norek: norek || tipe,
+            icon: getWalletIcon(tipe, key)
+        });
+        AKUN_SALDO[key] = nama;
+        tutupModalEditDompet();
+        showToast(`Detail dompet "${nama}" diperbarui!`, "success");
+    } catch (err) {
+        console.error("Gagal update dompet:", err);
+        showToast("Gagal update dompet: " + err.message, "error");
+    }
+}
+
+// HAPUS DOMPET DENGAN SYARAT SALDO WAJIB RP 0
+function handleHapusDompet(key) {
+    const wallet = allSaldoData[key];
+    if (!wallet) return;
+
+    const nama = wallet.nama || AKUN_SALDO[key] || key;
+    const saldo = (wallet && !isNaN(wallet.saldo)) ? Number(wallet.saldo) : 0;
+
+    // SYARAT MUTLAK: Saldo harus 0 atau tidak ada uang
+    if (saldo > 0) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Tidak Dapat Dihapus!',
+            html: `
+                <div class="text-left text-xs space-y-3 text-slate-300">
+                    <p>Dompet <strong>"${nama}"</strong> masih memiliki dana aktif sebesar:</p>
+                    <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 font-extrabold text-base text-center">
+                        ${formatRupiah(saldo)}
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 leading-relaxed">
+                        <strong class="text-amber-400">⚠️ Syarat Keamanan VIP:</strong><br>
+                        Saldo pada dompet <strong>wajib Rp 0 (kosong)</strong> sebelum akun dapat dihapus dari brankas.
+                    </div>
+                    <p class="text-slate-400">Silakan lakukan <em>Transfer Antar-Dompet</em> untuk memindahkan dana ke dompet lain, atau sesuaikan saldo menjadi Rp 0.</p>
+                </div>
+            `,
+            confirmButtonText: 'Paham',
+            confirmButtonColor: '#f43f5e',
+            background: '#0f172a',
+            color: '#f8fafc'
+        });
+        return;
+    }
+
+    // Saldo Rp 0 -> Konfirmasi penghapusan permanen
+    Swal.fire({
+        title: `Hapus Dompet "${nama}"?`,
+        html: `
+            <div class="text-xs text-slate-300 space-y-2 text-left">
+                <p>Dompet ini terkonfirmasi memiliki saldo <strong>Rp 0</strong>.</p>
+                <p class="text-slate-400">Apakah Anda yakin ingin menghapus akun ini secara permanen dari sistem brankas Anda?</p>
+            </div>
+        `,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus Akun',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#e11d48',
+        cancelButtonColor: '#334155',
+        background: '#0f172a',
+        color: '#f8fafc'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            saldoRef.child(key).remove()
+                .then(() => {
+                    if (AKUN_SALDO[key]) delete AKUN_SALDO[key];
+                    showToast(`Dompet "${nama}" berhasil dihapus.`, "success");
+                })
+                .catch(err => {
+                    console.error("Gagal menghapus dompet:", err);
+                    showToast("Gagal menghapus dompet: " + err.message, "error");
+                });
+        }
+    });
 }
 
 // EDIT SALDO MANUAL DENGAN PEMBERSIHAN TITIK YANG AKURAT
 function handleManualEditSaldo(akunKey) {
-    const currentSaldo = allSaldoData[akunKey] ? allSaldoData[akunKey].saldo : 0;
+    const wallet = allSaldoData[akunKey] || {};
+    const nama = wallet.nama || AKUN_SALDO[akunKey] || akunKey;
+    const currentSaldo = (wallet && !isNaN(wallet.saldo)) ? Number(wallet.saldo) : 0;
     
     Swal.fire({
-        title: `Edit Saldo: ${AKUN_SALDO[akunKey]}`,
+        title: `Set Saldo: ${nama}`,
         html: `
             <p class="text-xs text-slate-400 mb-3">Masukkan nominal saldo riil terakhir di brankas/rekening:</p>
             <div class="relative text-left">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">Rp</span>
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">Rp</span>
                 <input type="text" id="swalSaldoInput" inputmode="numeric" 
                        value="${currentSaldo ? currentSaldo.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '0'}"
                        class="w-full py-2.5 pl-10 pr-3 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold text-base focus:outline-none focus:border-cyan-400"
@@ -1493,7 +1906,6 @@ function handleManualEditSaldo(akunKey) {
         background: '#0f172a',
         color: '#f8fafc',
         preConfirm: () => {
-            // Hapus semua karakter non-digit agar tidak terpotong karena titik
             const rawNominal = document.getElementById('swalSaldoInput').value.replace(/[^0-9]/g, '');
             const num = parseFloat(rawNominal);
             if (isNaN(num) || num < 0) {
@@ -1507,7 +1919,7 @@ function handleManualEditSaldo(akunKey) {
             const newSaldo = result.value;
             saldoRef.child(akunKey).update({ saldo: newSaldo })
                 .then(() => {
-                    showToast(`Saldo ${AKUN_SALDO[akunKey]} diperbarui ke ${formatRupiah(newSaldo)}`, "success");
+                    showToast(`Saldo ${nama} diperbarui ke ${formatRupiah(newSaldo)}`, "success");
                 })
                 .catch(err => {
                     showToast(`Gagal update saldo: ${err.message}`, "error");

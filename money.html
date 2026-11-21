@@ -437,104 +437,35 @@
                 </div>
 
             </section>
-                <section id="section-dompet" class="space-y-4">
+                <section id="section-dompet-dashboard" class="space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h3 class="text-base font-extrabold text-white">Dompet & Sumber Dana</h3>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Multi-Wallet</span>
+                            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-wallet text-cyan-400"></i> Dompet & Sumber Dana
+                            </h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
+                                <i class="fa-solid fa-crown text-[9px] text-amber-400"></i> VIP PRO WALLET
+                            </span>
                         </div>
-                        <p class="text-xs text-slate-400">Kelola saldo Cash, DANA, BNI, GOPAY, dan lemari secara mandiri.</p>
+                        <p class="text-xs text-slate-400">Kelola dan pantau seluruh dompet, rekening bank, dan brankas kas Anda secara real-time.</p>
                     </div>
 
-                    <button type="button" onclick="switchTab('dompet')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-1.5 self-start sm:self-auto transition shadow-sm">
-                        <i class="fa-solid fa-circle-plus text-xs"></i> Atur Saldo Dompet
-                    </button>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="bukaModalTambahDompet()" 
+                            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition shadow-lg shadow-cyan-500/25 active:scale-95">
+                            <i class="fa-solid fa-plus-circle text-xs"></i> Tambah Dompet
+                        </button>
+                        <button type="button" onclick="switchTab('dompet')" 
+                            class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-cyan-500/40 text-slate-300 hover:text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm">
+                            <i class="fa-solid fa-vault text-cyan-400"></i> Brankas Akun
+                        </button>
+                    </div>
                 </div>
 
-                <!-- 5 Colorful Vibrant Wallet Cards Matching Screenshot -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-
-                    <!-- 1. Cash (Tunai) -> Emerald Green Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-xl shadow-emerald-950/40 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">DOMPET FISIK</span>
-                                <i class="fa-solid fa-money-bill-wave"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">Cash (Tunai)</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_CASH">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('CASH')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('CASH')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
-                    <!-- 2. DANA -> Vibrant Blue Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-blue-600 to-cyan-700 text-white shadow-xl shadow-blue-950/40 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">0851-****-1609</span>
-                                <i class="fa-solid fa-mobile-screen"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">E-Wallet DANA</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_DANA">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('DANA')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('DANA')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
-                    <!-- 3. Bank BNI -> Vibrant Orange/Amber Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-orange-600 to-amber-700 text-white shadow-xl shadow-orange-950/40 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">BANK UTAMA</span>
-                                <i class="fa-solid fa-building-columns"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">Bank BNI</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_BNI">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('BNI')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('BNI')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
-                    <!-- 4. GOPAY -> Vibrant Indigo/Purple Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-800 text-white shadow-xl shadow-indigo-950/40 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">E-WALLET</span>
-                                <i class="fa-solid fa-wallet"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">E-Wallet GOPAY</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_GOPAY">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('GOPAY')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('GOPAY')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
-                    <!-- 5. Di Lemari -> Deep Purple/Slate Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-purple-900 to-slate-900 text-white shadow-xl shadow-purple-950/40 flex flex-col justify-between space-y-4 border border-purple-500/20">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">BRANKAS SIMPANAN</span>
-                                <i class="fa-solid fa-box-archive"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">Di Lemari</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_LEMARI">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('LEMARI')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('LEMARI')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
+                <!-- DYNAMIC MULTI-WALLET CARDS (VIP STYLING) -->
+                <div id="dashboardWalletsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                    <!-- Rendered dynamically via renderSaldoTable() -->
                 </div>
             </section>
                 <section id="section-recent-transaksi" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -596,88 +527,8 @@
                 </div>
 
                 <!-- 5 Colorful Vibrant Wallet Cards Matching Screenshot -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-
-                    <!-- 1. Cash (Tunai) -> Emerald Green Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-xl shadow-emerald-950/40 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">DOMPET FISIK</span>
-                                <i class="fa-solid fa-money-bill-wave"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">Cash (Tunai)</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_CASH">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('CASH')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('CASH')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
-                    <!-- 2. DANA -> Vibrant Blue Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-blue-600 to-cyan-700 text-white shadow-xl shadow-blue-950/40 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">0851-****-1609</span>
-                                <i class="fa-solid fa-mobile-screen"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">E-Wallet DANA</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_DANA">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('DANA')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('DANA')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
-                    <!-- 3. Bank BNI -> Vibrant Orange/Amber Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-orange-600 to-amber-700 text-white shadow-xl shadow-orange-950/40 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">BANK UTAMA</span>
-                                <i class="fa-solid fa-building-columns"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">Bank BNI</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_BNI">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('BNI')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('BNI')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
-                    <!-- 4. GOPAY -> Vibrant Indigo/Purple Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-800 text-white shadow-xl shadow-indigo-950/40 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">E-WALLET</span>
-                                <i class="fa-solid fa-wallet"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">E-Wallet GOPAY</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_GOPAY">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('GOPAY')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('GOPAY')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
-                    <!-- 5. Di Lemari -> Deep Purple/Slate Card -->
-                    <div class="p-5 rounded-3xl bg-gradient-to-br from-purple-900 to-slate-900 text-white shadow-xl shadow-purple-950/40 flex flex-col justify-between space-y-4 border border-purple-500/20">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] mb-2 font-bold opacity-90">
-                                <span class="px-2 py-0.5 rounded-full bg-black/20 tracking-wider">BRANKAS SIMPANAN</span>
-                                <i class="fa-solid fa-box-archive"></i>
-                            </div>
-                            <div class="text-xs font-semibold opacity-90">Di Lemari</div>
-                            <div class="text-xl font-extrabold tracking-tight mt-1 saldo-value" id="cardSaldo_LEMARI">Rp 0</div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] pt-3 border-t border-white/15">
-                            <button type="button" onclick="editSingleSaldo('LEMARI')" class="hover:underline opacity-90 font-medium">✎ Edit</button>
-                            <a href="#section-form-transaksi" onclick="quickTransferFrom('LEMARI')" class="hover:underline font-bold flex items-center gap-1">Transfer →</a>
-                        </div>
-                    </div>
-
+                <div id="dompetWalletsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                    <!-- Rendered dynamically via renderSaldoTable() -->
                 </div>
             </section>
 
@@ -1376,6 +1227,139 @@
     <!-- Scripts -->
     <script src="script.js"></script>
     <script src="logger.js"></script>
-</body>
+
+    <!-- ============================================================== -->
+    <!-- MODAL TAMBAH DOMPET BARU (VIP PRO)                             -->
+    <!-- ============================================================== -->
+    <div id="modalTambahDompet" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-cyan-500/30 shadow-2xl shadow-cyan-950/50 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wallet text-cyan-400"></i> Tambah Dompet / Akun Baru
+                </h3>
+                <button type="button" onclick="tutupModalTambahDompet()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <form id="tambahDompetForm" onsubmit="handleTambahDompet(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Dompet / Rekening:</label>
+                    <input type="text" id="tambahDompetNama" required placeholder="Contoh: SeaBank, BCA, ShopeePay, Celengan"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tipe Akun:</label>
+                        <select id="tambahDompetTipe" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+                            <option value="BANK">Bank Transfer</option>
+                            <option value="EWALLET">E-Wallet</option>
+                            <option value="CASH">Dompet Tunai</option>
+                            <option value="SIMPANAN">Brankas Simpanan</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tema Warna VIP:</label>
+                        <select id="tambahDompetColor" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+                            <option value="cyan">💎 Cyan Stealth</option>
+                            <option value="emerald">🟢 Emerald Cyber</option>
+                            <option value="blue">🔵 Sapphire Blue</option>
+                            <option value="orange">🟠 Sunset Orange</option>
+                            <option value="violet">🟣 Neon Violet</option>
+                            <option value="purple">🔮 Royal Amethyst</option>
+                            <option value="gold">👑 Golden VIP</option>
+                            <option value="rose">🔴 Crimson Red</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nomor Akun / Label Singkat (Opsional):</label>
+                    <input type="text" id="tambahDompetNorek" placeholder="Contoh: 9012-****-3492 atau REKENING UTAMA"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Saldo Awal (Rp):</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                        <input type="text" id="tambahDompetSaldo" inputmode="numeric" placeholder="0" value="0"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')"
+                            class="w-full py-2.5 pl-10 pr-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="tutupModalTambahDompet()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-500/20 transition">Simpan Dompet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL EDIT DETAIL DOMPET (VIP PRO)                             -->
+    <!-- ============================================================== -->
+    <div id="modalEditDompet" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-cyan-400"></i> Edit Detail Dompet
+                </h3>
+                <button type="button" onclick="tutupModalEditDompet()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <form id="editDompetForm" onsubmit="handleSimpanEditDompet(event)" class="space-y-4">
+                <input type="hidden" id="editDompetKey">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Dompet:</label>
+                    <input type="text" id="editDompetNama" required
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tipe Akun:</label>
+                        <select id="editDompetTipe" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+                            <option value="BANK">Bank Transfer</option>
+                            <option value="EWALLET">E-Wallet</option>
+                            <option value="CASH">Dompet Tunai</option>
+                            <option value="SIMPANAN">Brankas Simpanan</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tema Warna VIP:</label>
+                        <select id="editDompetColor" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+                            <option value="cyan">💎 Cyan Stealth</option>
+                            <option value="emerald">🟢 Emerald Cyber</option>
+                            <option value="blue">🔵 Sapphire Blue</option>
+                            <option value="orange">🟠 Sunset Orange</option>
+                            <option value="violet">🟣 Neon Violet</option>
+                            <option value="purple">🔮 Royal Amethyst</option>
+                            <option value="gold">👑 Golden VIP</option>
+                            <option value="rose">🔴 Crimson Red</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nomor Akun / Label Singkat:</label>
+                    <input type="text" id="editDompetNorek"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="tutupModalEditDompet()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-500/20 transition">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    </body>
 
 </html>
