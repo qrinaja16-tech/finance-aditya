@@ -1358,40 +1358,160 @@ function toggleEditSubMetode(metodeValue) {
     }
 }
 
+// ==========================================================================
+// UNIFIED PERIOD FILTER SYSTEM (HARIAN, 3/7 HARI, MINGGU, BULAN, TAHUN)
+// ==========================================================================
+let currentTransaksiPage = 1;
+const TRANSAKSI_PER_PAGE = 50;
+
+function getDateDaysAgoString(daysAgo) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+}
+
 function populateMonthFilter() {
-    const selectRingkasan = document.getElementById('filter-periode-ringkasan');
-    selectRingkasan.innerHTML = '';
-    const startYear = 2025;
-    const endYear = 2027;
-    
-    const optionsRingkasan = [
-        { value: 'ALL', text: 'Semua Data' }, 
+    const optionsList = [
+        { value: 'ALL', text: 'Semua Data' },
         { value: 'DAILY', text: 'Hari Ini' },
-        { value: 'MONTHLY', text: 'Bulan Ini' }
+        { value: '3DAYS', text: '3 Hari Terakhir' },
+        { value: '7DAYS', text: '7 Hari Terakhir' },
+        { value: 'MONTHLY', text: 'Bulan Ini' },
+        { value: 'DETAIL', text: 'Filter Detail (Thn/Bln/Mgg)' }
     ];
 
-    optionsRingkasan.forEach(opt => {
-        const option = document.createElement('option');
-        option.value = opt.value;
-        option.textContent = opt.text;
-        selectRingkasan.appendChild(option);
+    ['filter-periode-ringkasan', 'filterPeriodeTabel'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        sel.innerHTML = optionsList.map(o => `<option value="${o.value}">${o.text}</option>`).join('');
+        sel.value = 'ALL';
     });
-    
-    for (let year = startYear; year <= endYear; year++) {
-        for (let i = 0; i < 12; i++) {
-            if (year === startYear && i < 10) continue; 
-            const value = `${year}-${String(i + 1).padStart(2, '0')}`; 
-            const text = `${MONTH_NAMES[i]} ${year}`;
-            
-            const optionRingkasan = document.createElement('option');
-            optionRingkasan.value = value;
-            optionRingkasan.textContent = text;
-            selectRingkasan.appendChild(optionRingkasan);
-        }
+
+    const currentYear = new Date().getFullYear();
+    const yearOpts = [`<option value="ALL">Semua Tahun</option>`];
+    for (let y = 2024; y <= Math.max(2027, currentYear + 1); y++) {
+        yearOpts.push(`<option value="${y}">${y}</option>`);
     }
-    
-    selectRingkasan.value = 'ALL';
+
+    const monthOpts = [`<option value="ALL">Semua Bulan</option>`];
+    for (let m = 0; m < 12; m++) {
+        const val = String(m + 1).padStart(2, '0');
+        monthOpts.push(`<option value="${val}">${MONTH_NAMES[m]}</option>`);
+    }
+
+    const weekOpts = [
+        `<option value="ALL">Semua Minggu</option>`,
+        `<option value="1">Minggu 1 (1–7)</option>`,
+        `<option value="2">Minggu 2 (8–14)</option>`,
+        `<option value="3">Minggu 3 (15–21)</option>`,
+        `<option value="4">Minggu 4 (22–28)</option>`,
+        `<option value="5">Minggu 5 (29–31)</option>`
+    ];
+
+    ['filterDashTahun', 'filterTabelTahun'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.innerHTML = yearOpts.join('');
+            el.value = String(currentYear);
+        }
+    });
+    ['filterDashBulan', 'filterTabelBulan'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.innerHTML = monthOpts.join('');
+            el.value = String(new Date().getMonth() + 1).padStart(2, '0');
+        }
+    });
+    ['filterDashMinggu', 'filterTabelMinggu'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.innerHTML = weekOpts.join('');
+            el.value = 'ALL';
+        }
+    });
 }
+
+function toggleDetailFilterBars(isDetail) {
+    ['dashboardDetailFilterBar', 'tabelDetailFilterBar'].forEach(id => {
+        const bar = document.getElementById(id);
+        if (!bar) return;
+        if (isDetail) bar.classList.remove('hidden');
+        else bar.classList.add('hidden');
+    });
+}
+
+function onPeriodSelectChange(source) {
+    const dashSel = document.getElementById('filter-periode-ringkasan');
+    const tabelSel = document.getElementById('filterPeriodeTabel');
+    const val = (source === 'tabel' && tabelSel) ? tabelSel.value : (dashSel ? dashSel.value : 'ALL');
+
+    if (dashSel && dashSel.value !== val) dashSel.value = val;
+    if (tabelSel && tabelSel.value !== val) tabelSel.value = val;
+
+    toggleDetailFilterBars(val === 'DETAIL');
+    filterAndRender(true);
+}
+
+function onDetailFilterChange(source) {
+    const pairs = [
+        ['filterDashTahun', 'filterTabelTahun'],
+        ['filterDashBulan', 'filterTabelBulan'],
+        ['filterDashMinggu', 'filterTabelMinggu']
+    ];
+    pairs.forEach(([dId, tId]) => {
+        const dEl = document.getElementById(dId);
+        const tEl = document.getElementById(tId);
+        if (!dEl || !tEl) return;
+        if (source === 'tabel') dEl.value = tEl.value;
+        else tEl.value = dEl.value;
+    });
+    filterAndRender(true);
+}
+
+function getActivePeriodFilterState() {
+    const dashSel = document.getElementById('filter-periode-ringkasan');
+    const tabelSel = document.getElementById('filterPeriodeTabel');
+    const mode = (dashSel && dashSel.value) ? dashSel.value : ((tabelSel && tabelSel.value) ? tabelSel.value : 'ALL');
+
+    return {
+        mode,
+        tahun: document.getElementById('filterDashTahun')?.value || document.getElementById('filterTabelTahun')?.value || 'ALL',
+        bulan: document.getElementById('filterDashBulan')?.value || document.getElementById('filterTabelBulan')?.value || 'ALL',
+        minggu: document.getElementById('filterDashMinggu')?.value || document.getElementById('filterTabelMinggu')?.value || 'ALL'
+    };
+}
+
+function matchesPeriodFilter(transactionDate, state, datesCache) {
+    if (!transactionDate) return state.mode === 'ALL';
+    if (state.mode === 'ALL') return true;
+    if (state.mode === 'DAILY') return transactionDate === datesCache.today;
+    if (state.mode === '3DAYS') return transactionDate >= datesCache.days3Ago && transactionDate <= datesCache.today;
+    if (state.mode === '7DAYS') return transactionDate >= datesCache.days7Ago && transactionDate <= datesCache.today;
+    if (state.mode === 'MONTHLY') return transactionDate.substring(0, 7) === datesCache.currentMonthYear;
+    if (state.mode === 'DETAIL') {
+        const y = transactionDate.substring(0, 4);
+        const m = transactionDate.substring(5, 7);
+        const d = parseInt(transactionDate.substring(8, 10), 10);
+        const weekOfMonth = Math.ceil(d / 7);
+        if (state.tahun !== 'ALL' && y !== state.tahun) return false;
+        if (state.bulan !== 'ALL' && m !== state.bulan) return false;
+        if (state.minggu !== 'ALL' && weekOfMonth !== Number(state.minggu)) return false;
+        return true;
+    }
+    return true;
+}
+
+function changeTransaksiPage(delta) {
+    currentTransaksiPage += delta;
+    if (currentTransaksiPage < 1) currentTransaksiPage = 1;
+    renderDashboardAndTable(allTransactionsData);
+}
+window.onPeriodSelectChange = onPeriodSelectChange;
+window.onDetailFilterChange = onDetailFilterChange;
+window.changeTransaksiPage = changeTransaksiPage;
 
 // ==========================================================================
 // 8. SALDO RECONCILIATION & FIREBASE OPERATIONS
@@ -2604,7 +2724,8 @@ function tutupHubungi() {
 // 11. DATA RENDERING, FILTERING & CHARTS
 // ==========================================================================
 
-function filterAndRender() {
+function filterAndRender(resetPage = false) {
+    if (resetPage) currentTransaksiPage = 1;
     renderDashboardAndTable(allTransactionsData);
 }
 
@@ -2674,18 +2795,17 @@ function renderRecentTransactions(allData) {
 function renderDashboardAndTable(allData) {
     const tbody = document.getElementById('transaksiTableBody');
     if (tbody) tbody.innerHTML = '';
-    
-    // Support filter periode from ringkasan or table filter
-    const filterPeriodeRingkasan = document.getElementById('filter-periode-ringkasan');
-    const filterPeriodeTabel = document.getElementById('filterPeriodeTabel');
-    
-    const filterPeriode = (filterPeriodeTabel && filterPeriodeTabel.value) ? filterPeriodeTabel.value : 
-                          ((filterPeriodeRingkasan && filterPeriodeRingkasan.value) ? filterPeriodeRingkasan.value : 'ALL');
-                          
+
+    const periodState = getActivePeriodFilterState();
+    const datesCache = {
+        today: getTodayDateString(),
+        days3Ago: getDateDaysAgoString(2),
+        days7Ago: getDateDaysAgoString(6),
+        currentMonthYear: getCurrentMonthYearString()
+    };
+
     const filterJenisEl = document.getElementById('filterJenis');
     const filterJenis = filterJenisEl ? filterJenisEl.value : 'ALL';
-    const today = getTodayDateString();
-    const currentMonthYear = getCurrentMonthYearString();
     
     const searchInput = document.getElementById('searchInput');
     const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : ''; 
@@ -2698,13 +2818,8 @@ function renderDashboardAndTable(allData) {
     for (const id in allData) {
         const transaction = allData[id];
         const transactionDate = transaction.tanggal || '';
-        const transactionMonthYear = transactionDate.substring(0, 7);
-        
-        let isMatchPeriode = false;
-        if (filterPeriode === 'ALL') isMatchPeriode = true;
-        else if (filterPeriode === 'MONTHLY') isMatchPeriode = (transactionMonthYear === currentMonthYear);
-        else if (filterPeriode === 'DAILY') isMatchPeriode = (transactionDate === today);
-        else if (filterPeriode.match(/^\d{4}-\d{2}$/)) isMatchPeriode = (transactionMonthYear === filterPeriode);
+
+        const isMatchPeriode = matchesPeriodFilter(transactionDate, periodState, datesCache);
         
         let isMatchJenis = true;
         if (filterJenis !== 'ALL') {
@@ -2795,8 +2910,35 @@ function renderDashboardAndTable(allData) {
         else emptyState.classList.add('hidden');
     }
 
+    // Pagination slice (renders max 50 rows at once for <0.1s mobile performance)
+    const totalRows = sortedKeys.length;
+    const totalPages = Math.max(1, Math.ceil(totalRows / TRANSAKSI_PER_PAGE));
+    if (currentTransaksiPage > totalPages) currentTransaksiPage = totalPages;
+    if (currentTransaksiPage < 1) currentTransaksiPage = 1;
+
+    const startIdx = (currentTransaksiPage - 1) * TRANSAKSI_PER_PAGE;
+    const endIdx = Math.min(startIdx + TRANSAKSI_PER_PAGE, totalRows);
+    const pageKeys = sortedKeys.slice(startIdx, endIdx);
+
+    const paginationEl = document.getElementById('transaksiPagination');
+    if (paginationEl) {
+        if (totalRows > 0) {
+            paginationEl.classList.remove('hidden');
+            const infoEl = document.getElementById('paginationInfo');
+            if (infoEl) infoEl.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalRows} transaksi`;
+            const badgeEl = document.getElementById('paginationPageBadge');
+            if (badgeEl) badgeEl.textContent = `Hal ${currentTransaksiPage} / ${totalPages}`;
+            const prevBtn = document.getElementById('btnPrevPage');
+            if (prevBtn) prevBtn.disabled = currentTransaksiPage <= 1;
+            const nextBtn = document.getElementById('btnNextPage');
+            if (nextBtn) nextBtn.disabled = currentTransaksiPage >= totalPages;
+        } else {
+            paginationEl.classList.add('hidden');
+        }
+    }
+
     const rowsHtml = [];
-    sortedKeys.forEach(id => {
+    pageKeys.forEach(id => {
         const transaction = filteredTransactions[id];
         let jenisBadge = '';
         let nominalPrefix = '';
@@ -2958,10 +3100,14 @@ function updateChart(totalPengeluaran, totalPemasukan, categoryExpenses) {
 // ==========================================================================
 
 function exportToCSV() {
-    const filterPeriode = document.getElementById('filter-periode-ringkasan').value;
-    const filterJenis = document.getElementById('filterJenis').value;
-    const today = getTodayDateString();
-    const currentMonthYear = getCurrentMonthYearString();
+    const periodState = getActivePeriodFilterState();
+    const datesCache = {
+        today: getTodayDateString(),
+        days3Ago: getDateDaysAgoString(2),
+        days7Ago: getDateDaysAgoString(6),
+        currentMonthYear: getCurrentMonthYearString()
+    };
+    const filterJenis = document.getElementById('filterJenis')?.value || 'ALL';
     const searchQuery = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
 
     const rows = [];
@@ -2970,13 +3116,8 @@ function exportToCSV() {
     for (const id in allTransactionsData) {
         const item = allTransactionsData[id];
         const itemDate = item.tanggal || '';
-        const itemMonthYear = itemDate.substring(0, 7);
 
-        let matchPeriode = false;
-        if (filterPeriode === 'ALL') matchPeriode = true;
-        else if (filterPeriode === 'MONTHLY') matchPeriode = (itemMonthYear === currentMonthYear);
-        else if (filterPeriode === 'DAILY') matchPeriode = (itemDate === today);
-        else if (filterPeriode.match(/^\d{4}-\d{2}$/)) matchPeriode = (itemMonthYear === filterPeriode);
+        const matchPeriode = matchesPeriodFilter(itemDate, periodState, datesCache);
 
         let matchJenis = (filterJenis === 'ALL' || item.jenis === filterJenis);
 
