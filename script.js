@@ -66,6 +66,7 @@ function switchTab(tabId) {
     if (tabId === 'chart') {
         requestAnimationFrame(() => {
             if (typeof renderFullChart === 'function') renderFullChart();
+            if (typeof renderTrendChart === 'function') renderTrendChart();
         });
     }
 
@@ -501,6 +502,7 @@ async function handlePinSubmit(e) {
             }, 75);
 
             showToast("🔓 Akses Brankas Terbuka!", "success");
+            if (typeof recordSecurityLog === 'function') recordSecurityLog('Brankas dibuka via 4-PIN', 'success');
             resetSessionCountdown();
         } else {
             // Gagal Login
@@ -514,8 +516,10 @@ async function handlePinSubmit(e) {
             updateAttemptsBadge();
 
             if (failedAttempts >= 3) {
+                if (typeof recordSecurityLog === 'function') recordSecurityLog('Brute-force lockout (3x salah PIN)', 'danger');
                 triggerBruteForceLockout();
             } else {
+                if (typeof recordSecurityLog === 'function') recordSecurityLog(`Percobaan PIN gagal (${failedAttempts}/3)`, 'warning');
                 showToast(`PIN Salah! Sisa percobaan: ${3 - failedAttempts}`, "error");
                 input.focus();
             }
@@ -1841,7 +1845,8 @@ function updateAllWalletDropdowns() {
 
     const dropdownIds = [
         'mutasiSumber', 'mutasiTujuan', 'editMutasiSumber', 'editMutasiTujuan',
-        'subMetode', 'editSubMetode', 'targetAkun'
+        'subMetode', 'editSubMetode', 'targetAkun',
+        'presetAkun', 'recurringAkun', 'kasbonAkun'
     ];
 
     dropdownIds.forEach(id => {
@@ -2549,12 +2554,16 @@ document.getElementById('transaksiForm').addEventListener('submit', async functi
                 timestamp: now,
                 lastUpdated: now
             };
+            if (typeof currentStrukBase64 !== 'undefined' && currentStrukBase64) {
+                data.struk = currentStrukBase64;
+            }
 
             await transaksiRef.push(data);
             showToast(`Transaksi ${jenis.toLowerCase()} berhasil disimpan!`, "success");
         }
 
         e.target.reset();
+        if (typeof clearStrukPhoto === 'function') clearStrukPhoto();
         setRupiahMaskValue('nominalMasked', 'nominal', '');
         setJenis('PEMASUKAN', 'form');
         document.getElementById('tanggal').value = getTodayDateString();
@@ -2969,7 +2978,12 @@ function renderDashboardAndTable(allData) {
                 <td class="py-3 px-4 whitespace-nowrap">
                     <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700/80"><i class="fa-solid fa-receipt text-slate-500 mr-1"></i>${metodeDesc}</span>
                 </td>
-                <td class="py-3 px-4 font-semibold text-white min-w-[140px]">${transaction.nama || '-'}</td>
+                <td class="py-3 px-4 font-semibold text-white min-w-[140px]">
+                    <div class="flex items-center gap-2">
+                        <span>${transaction.nama || '-'}</span>
+                        ${transaction.struk ? `<button type="button" onclick="previewStrukById('${id}')" title="Lihat Foto Struk" class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 text-[10px] shrink-0"><i class="fa-solid fa-receipt"></i></button>` : ''}
+                    </div>
+                </td>
                 <td class="py-3 px-4 text-right font-extrabold ${nominalClass} table-nominal whitespace-nowrap">${nominalPrefix}${formatRupiah(transaction.nominal || 0)}</td>
                 <td class="py-3 px-4 text-center whitespace-nowrap">
                     <div class="flex items-center justify-center gap-1.5">
@@ -2989,6 +3003,12 @@ function renderDashboardAndTable(allData) {
 
     // Single-pass DOM update (0ms layout thrash)
     tbody.innerHTML = rowsHtml.join('');
+
+    if (typeof updateBudgetLimitUI === 'function') updateBudgetLimitUI();
+    if (typeof renderTrendChart === 'function') {
+        const chartTab = document.getElementById('tab-chart');
+        if (chartTab && !chartTab.classList.contains('hidden')) renderTrendChart();
+    }
 }
 
 // ==========================================================================
@@ -3179,6 +3199,7 @@ function initDashboardData() {
     listenForTransactions();
     listenForSaldo();
     listenForTargets();
+    if (typeof initEliteUpgradeFeatures === 'function') initEliteUpgradeFeatures();
     const tgl = document.getElementById('tanggal');
     if (tgl) tgl.value = getTodayDateString();
 }
@@ -3449,3 +3470,947 @@ window.handleProfilePhotoUpload = handleProfilePhotoUpload;
 window.handleHapusFotoProfil = handleHapusFotoProfil;
 window.handleSimpanProfil = handleSimpanProfil;
 window.loadProfileData = loadProfileData;
+
+
+// ==========================================================================
+// ELITE UPGRADE SUITE (9 FEATURES: #1–#8 & #10)
+// ==========================================================================
+
+function parseCleanNumber(val) {
+    if (typeof val === 'number') return isNaN(val) ? 0 : val;
+    const digits = String(val || '').replace(/[^\d]/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+}
+
+function toggleModalVisibility(modalId, show) {
+    const el = document.getElementById(modalId);
+    if (!el) return;
+    if (show) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+    } else {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+    }
+}
+
+// --------------------------------------------------------------------------
+// #1. PWA SERVICE WORKER & INSTALL PROMPT
+// --------------------------------------------------------------------------
+let deferredInstallPrompt = null;
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+            console.warn('SW registration skipped:', err);
+        });
+    });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('btnInstallPWA');
+    if (btn) btn.classList.remove('hidden');
+});
+
+async function installPWA() {
+    if (!deferredInstallPrompt) {
+        showToast('Aplikasi sudah terpasang atau gunakan menu "Add to Home Screen" di browser.', 'info');
+        return;
+    }
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('btnInstallPWA');
+    if (btn && outcome === 'accepted') btn.classList.add('hidden');
+}
+
+// --------------------------------------------------------------------------
+// #2. FOTO STRUK BELANJA (UPLOAD, COMPRESS & PREVIEW)
+// --------------------------------------------------------------------------
+let currentStrukBase64 = '';
+
+function handleStrukUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        showToast('Pilih file gambar struk yang valid!', 'warning');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+            const maxW = 720;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            currentStrukBase64 = canvas.toDataURL('image/jpeg', 0.65);
+
+            const prev = document.getElementById('transaksiStrukPreview');
+            const wrap = document.getElementById('transaksiStrukPreviewWrap');
+            const btnClear = document.getElementById('btnClearStruk');
+            if (prev) prev.src = currentStrukBase64;
+            if (wrap) wrap.classList.remove('hidden');
+            if (btnClear) btnClear.classList.remove('hidden');
+            showToast('Foto struk siap dilampirkan!', 'success');
+        };
+        img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearStrukPhoto() {
+    currentStrukBase64 = '';
+    const input = document.getElementById('transaksiStrukInput');
+    const prev = document.getElementById('transaksiStrukPreview');
+    const wrap = document.getElementById('transaksiStrukPreviewWrap');
+    const btnClear = document.getElementById('btnClearStruk');
+    if (input) input.value = '';
+    if (prev) prev.src = '';
+    if (wrap) wrap.classList.add('hidden');
+    if (btnClear) btnClear.classList.add('hidden');
+}
+
+function previewStrukById(id) {
+    const tx = allTransactionsData[id];
+    if (!tx || !tx.struk) return;
+    Swal.fire({
+        title: `Struk: ${tx.nama || 'Transaksi'}`,
+        text: `${tx.tanggal || ''} • ${formatRupiah(tx.nominal || 0)}`,
+        imageUrl: tx.struk,
+        imageAlt: 'Foto Struk',
+        background: '#0f172a',
+        color: '#f8fafc',
+        confirmButtonColor: '#f59e0b',
+        confirmButtonText: 'Tutup'
+    });
+}
+
+// --------------------------------------------------------------------------
+// #3. LIMIT PENGELUARAN HARIAN / BULANAN + PERINGATAN OTOMATIS
+// --------------------------------------------------------------------------
+function getBudgetLimits() {
+    try {
+        return JSON.parse(localStorage.getItem('ditfur_budget_limits') || '{"daily":0,"monthly":0}');
+    } catch (e) {
+        return { daily: 0, monthly: 0 };
+    }
+}
+
+function bukaModalLimit() {
+    const limits = getBudgetLimits();
+    const dIn = document.getElementById('inputLimitDaily');
+    const mIn = document.getElementById('inputLimitMonthly');
+    if (dIn) dIn.value = limits.daily ? limits.daily.toLocaleString('id-ID') : '';
+    if (mIn) mIn.value = limits.monthly ? limits.monthly.toLocaleString('id-ID') : '';
+    toggleModalVisibility('modalLimit', true);
+}
+
+function tutupModalLimit() {
+    toggleModalVisibility('modalLimit', false);
+}
+
+async function handleSimpanLimit(e) {
+    e.preventDefault();
+    const daily = parseCleanNumber(document.getElementById('inputLimitDaily')?.value);
+    const monthly = parseCleanNumber(document.getElementById('inputLimitMonthly')?.value);
+    const limits = { daily, monthly };
+    localStorage.setItem('ditfur_budget_limits', JSON.stringify(limits));
+    try {
+        if (typeof settingsRef !== 'undefined' && settingsRef) {
+            await settingsRef.child('budget_limits').set(limits);
+        }
+    } catch (err) {
+        console.warn('Sync limit Firebase:', err);
+    }
+    updateBudgetLimitUI();
+    tutupModalLimit();
+    showToast('Limit pengeluaran berhasil disimpan!', 'success');
+}
+
+function updateBudgetLimitUI() {
+    const limits = getBudgetLimits();
+    const todayStr = getTodayDateString();
+    const monthStr = getCurrentMonthYearString();
+
+    let spentToday = 0;
+    let spentMonth = 0;
+
+    for (const id in allTransactionsData) {
+        const tx = allTransactionsData[id];
+        if (!tx || tx.jenis !== 'PENGELUARAN') continue;
+        const nom = Number(tx.nominal || 0);
+        const tgl = tx.tanggal || '';
+        if (tgl === todayStr) spentToday += nom;
+        if (tgl.startsWith(monthStr)) spentMonth += nom;
+    }
+
+    const applyBar = (textId, barId, spent, limit) => {
+        const textEl = document.getElementById(textId);
+        const barEl = document.getElementById(barId);
+        if (textEl) {
+            textEl.textContent = limit > 0
+                ? `${formatRupiah(spent)} / ${formatRupiah(limit)}`
+                : `${formatRupiah(spent)} / Belum Diatur`;
+        }
+        if (barEl) {
+            const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+            barEl.style.width = `${pct}%`;
+            barEl.className = 'h-full rounded-full transition-all duration-300 ' +
+                (pct >= 100 ? 'bg-rose-500' : (pct >= 80 ? 'bg-amber-400' : 'bg-emerald-500'));
+        }
+        return limit > 0 ? (spent / limit) * 100 : 0;
+    };
+
+    const pctD = applyBar('limitDailyText', 'limitDailyBar', spentToday, limits.daily);
+    const pctM = applyBar('limitMonthlyText', 'limitMonthlyBar', spentMonth, limits.monthly);
+    const warnBadge = document.getElementById('limitWarningBadge');
+    if (warnBadge) {
+        if (pctD >= 80 || pctM >= 80) warnBadge.classList.remove('hidden');
+        else warnBadge.classList.add('hidden');
+    }
+}
+
+// --------------------------------------------------------------------------
+// #4. GRAFIK TREN ARUS KAS (7 HARI / 12 BULAN)
+// --------------------------------------------------------------------------
+let trendChartInstance = null;
+let currentTrendMode = '7D';
+
+function switchTrendMode(mode) {
+    currentTrendMode = mode;
+    const b7 = document.getElementById('btnTrend7D');
+    const b12 = document.getElementById('btnTrend12M');
+    if (b7 && b12) {
+        const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950';
+        const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+        b7.className = mode === '7D' ? activeCls : idleCls;
+        b12.className = mode === '12M' ? activeCls : idleCls;
+    }
+    renderTrendChart();
+}
+
+function renderTrendChart() {
+    const canvas = document.getElementById('trendCashflowChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    const labels = [];
+    const keys = [];
+    const now = new Date();
+
+    if (currentTrendMode === '7D') {
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date(now);
+            d.setDate(now.getDate() - i);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            keys.push(`${y}-${m}-${day}`);
+            labels.push(`${day}/${m}`);
+        }
+    } else {
+        for (let i = 11; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            keys.push(`${y}-${m}`);
+            labels.push(`${MONTH_NAMES[d.getMonth()].slice(0, 3)} ${String(y).slice(-2)}`);
+        }
+    }
+
+    const inData = new Array(keys.length).fill(0);
+    const outData = new Array(keys.length).fill(0);
+
+    for (const id in allTransactionsData) {
+        const tx = allTransactionsData[id];
+        if (!tx || !tx.tanggal) continue;
+        const matchKey = currentTrendMode === '7D' ? tx.tanggal : tx.tanggal.slice(0, 7);
+        const idx = keys.indexOf(matchKey);
+        if (idx === -1) continue;
+        if (tx.jenis === 'PEMASUKAN') inData[idx] += Number(tx.nominal || 0);
+        else if (tx.jenis === 'PENGELUARAN') outData[idx] += Number(tx.nominal || 0);
+    }
+
+    if (trendChartInstance) trendChartInstance.destroy();
+    trendChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: 'Pemasukan',
+                    data: inData,
+                    backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                    borderColor: '#10b981',
+                    borderWidth: 1,
+                    borderRadius: 6
+                },
+                {
+                    label: 'Pengeluaran',
+                    data: outData,
+                    backgroundColor: 'rgba(244, 63, 94, 0.75)',
+                    borderColor: '#f43f5e',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+            },
+            scales: {
+                x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+            }
+        }
+    });
+}
+
+// --------------------------------------------------------------------------
+// #5. TRANSAKSI RUTIN / TAGIHAN OTOMATIS (RECURRING)
+// --------------------------------------------------------------------------
+let recurringList = [];
+
+function loadRecurringList() {
+    try {
+        recurringList = JSON.parse(localStorage.getItem('ditfur_recurring_list') || '[]');
+    } catch (e) {
+        recurringList = [];
+    }
+    renderRecurringGrid();
+    try {
+        db.ref('keuangan/recurring').once('value').then(snap => {
+            const val = snap.val();
+            if (val && typeof val === 'object') {
+                recurringList = Object.keys(val).map(k => ({ id: k, ...val[k] }));
+                localStorage.setItem('ditfur_recurring_list', JSON.stringify(recurringList));
+                renderRecurringGrid();
+            }
+        }).catch(console.warn);
+    } catch (e) {}
+}
+
+function saveRecurringLocalAndCloud() {
+    localStorage.setItem('ditfur_recurring_list', JSON.stringify(recurringList));
+    const obj = {};
+    recurringList.forEach(item => { obj[item.id] = item; });
+    try { db.ref('keuangan/recurring').set(obj); } catch (e) {}
+}
+
+function bukaModalRecurring() {
+    updateAllWalletDropdowns();
+    toggleModalVisibility('modalRecurring', true);
+}
+
+function tutupModalRecurring() {
+    toggleModalVisibility('modalRecurring', false);
+}
+
+function handleSimpanRecurring(e) {
+    e.preventDefault();
+    const nama = document.getElementById('recurringNama').value.trim();
+    const jenis = document.getElementById('recurringJenis').value;
+    const akun = document.getElementById('recurringAkun').value;
+    const nominal = parseCleanNumber(document.getElementById('recurringNominal').value);
+    const dueDay = Math.min(31, Math.max(1, parseInt(document.getElementById('recurringDueDay').value || '1', 10)));
+
+    if (!nama || nominal <= 0) {
+        showToast('Nama dan nominal wajib valid!', 'warning');
+        return;
+    }
+
+    recurringList.push({
+        id: 'rec_' + Date.now(),
+        nama, jenis, akun, nominal, dueDay,
+        lastPaidMonth: ''
+    });
+    saveRecurringLocalAndCloud();
+    renderRecurringGrid();
+    e.target.reset();
+    tutupModalRecurring();
+    showToast('Jadwal transaksi rutin ditambahkan!', 'success');
+}
+
+async function catatRecurringNow(id) {
+    const item = recurringList.find(x => x.id === id);
+    if (!item) return;
+    const now = firebase.database.ServerValue.TIMESTAMP;
+    const op = item.jenis === 'PEMASUKAN' ? 'add' : 'subtract';
+
+    await updateSaldo(item.akun, item.nominal, op);
+    await transaksiRef.push({
+        tanggal: getTodayDateString(),
+        jenis: item.jenis,
+        kategori: 'Transaksi Rutin',
+        metode: item.akun === 'CASH' ? 'CASH' : 'TF',
+        subMetode: item.akun,
+        nama: item.nama,
+        nominal: item.nominal,
+        timestamp: now,
+        lastUpdated: now
+    });
+
+    item.lastPaidMonth = getCurrentMonthYearString();
+    saveRecurringLocalAndCloud();
+    renderRecurringGrid();
+    showToast(`"${item.nama}" berhasil dicatat!`, 'success');
+}
+
+function hapusRecurring(id) {
+    recurringList = recurringList.filter(x => x.id !== id);
+    saveRecurringLocalAndCloud();
+    renderRecurringGrid();
+    showToast('Jadwal rutin dihapus.', 'info');
+}
+
+function renderRecurringGrid() {
+    const grid = document.getElementById('recurringGrid');
+    const empty = document.getElementById('recurringEmptyState');
+    const badge = document.getElementById('navRutinDueBadge');
+    if (!grid) return;
+
+    const currentMonth = getCurrentMonthYearString();
+    const todayDay = new Date().getDate();
+    let dueCount = 0;
+
+    if (recurringList.length === 0) {
+        grid.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        if (badge) badge.classList.add('hidden');
+        return;
+    }
+    if (empty) empty.classList.add('hidden');
+
+    grid.innerHTML = recurringList.map(item => {
+        const paid = item.lastPaidMonth === currentMonth;
+        const isDue = !paid && todayDay >= item.dueDay;
+        if (isDue) dueCount++;
+
+        const statusHtml = paid
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Lunas Bulan Ini</span>`
+            : (isDue
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">Jatuh Tempo (Tgl ${item.dueDay})</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Tiap Tgl ${item.dueDay}</span>`);
+
+        const nomColor = item.jenis === 'PEMASUKAN' ? 'text-emerald-400' : 'text-rose-400';
+        const walletName = AKUN_SALDO[item.akun] || item.akun;
+
+        return `
+        <div class="p-4 rounded-2xl bg-slate-900/80 border border-amber-500/20 flex flex-col justify-between space-y-3">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <div class="text-sm font-bold text-white">${item.nama}</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${walletName} • ${item.jenis}</div>
+                </div>
+                ${statusHtml}
+            </div>
+            <div class="text-lg font-extrabold ${nomColor} money-value">${formatRupiah(item.nominal)}</div>
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" onclick="catatRecurringNow('${item.id}')"
+                    class="flex-1 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition active:scale-95">
+                    <i class="fa-solid fa-bolt mr-1"></i> Catat 1-Klik
+                </button>
+                <button type="button" onclick="hapusRecurring('${item.id}')"
+                    class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 transition">
+                    <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+            </div>
+        </div>`;
+    }).join('');
+
+    if (badge) {
+        if (dueCount > 0) {
+            badge.textContent = dueCount;
+            badge.classList.remove('hidden');
+        } else {
+            badge.classList.add('hidden');
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
+// #6. CATATAN HUTANG & PIUTANG (KASBON)
+// --------------------------------------------------------------------------
+let kasbonList = [];
+
+function loadKasbonList() {
+    try {
+        kasbonList = JSON.parse(localStorage.getItem('ditfur_kasbon_list') || '[]');
+    } catch (e) {
+        kasbonList = [];
+    }
+    renderKasbonGrid();
+    try {
+        db.ref('keuangan/kasbon').once('value').then(snap => {
+            const val = snap.val();
+            if (val && typeof val === 'object') {
+                kasbonList = Object.keys(val).map(k => ({ id: k, ...val[k] }));
+                localStorage.setItem('ditfur_kasbon_list', JSON.stringify(kasbonList));
+                renderKasbonGrid();
+            }
+        }).catch(console.warn);
+    } catch (e) {}
+}
+
+function saveKasbonLocalAndCloud() {
+    localStorage.setItem('ditfur_kasbon_list', JSON.stringify(kasbonList));
+    const obj = {};
+    kasbonList.forEach(item => { obj[item.id] = item; });
+    try { db.ref('keuangan/kasbon').set(obj); } catch (e) {}
+}
+
+function bukaModalKasbon() {
+    updateAllWalletDropdowns();
+    toggleModalVisibility('modalKasbon', true);
+}
+
+function tutupModalKasbon() {
+    toggleModalVisibility('modalKasbon', false);
+}
+
+function handleSimpanKasbon(e) {
+    e.preventDefault();
+    const orang = document.getElementById('kasbonOrang').value.trim();
+    const tipe = document.getElementById('kasbonTipe').value;
+    const akun = document.getElementById('kasbonAkun').value;
+    const nominal = parseCleanNumber(document.getElementById('kasbonNominal').value);
+    const due = document.getElementById('kasbonDue').value || '';
+    const catatan = document.getElementById('kasbonCatatan').value.trim();
+
+    if (!orang || nominal <= 0) {
+        showToast('Nama dan nominal kasbon wajib diisi!', 'warning');
+        return;
+    }
+
+    kasbonList.unshift({
+        id: 'ksb_' + Date.now(),
+        orang, tipe, akun, nominal, due, catatan,
+        lunas: false,
+        createdAt: getTodayDateString()
+    });
+    saveKasbonLocalAndCloud();
+    renderKasbonGrid();
+    e.target.reset();
+    tutupModalKasbon();
+    showToast('Catatan kasbon berhasil disimpan!', 'success');
+}
+
+async function lunasiKasbon(id) {
+    const item = kasbonList.find(x => x.id === id);
+    if (!item || item.lunas) return;
+
+    const now = firebase.database.ServerValue.TIMESTAMP;
+    const isPiutang = item.tipe === 'PIUTANG';
+    const jenisTx = isPiutang ? 'PEMASUKAN' : 'PENGELUARAN';
+    const op = isPiutang ? 'add' : 'subtract';
+
+    await updateSaldo(item.akun, item.nominal, op);
+    await transaksiRef.push({
+        tanggal: getTodayDateString(),
+        jenis: jenisTx,
+        kategori: isPiutang ? 'Pelunasan Piutang' : 'Bayar Hutang',
+        metode: item.akun === 'CASH' ? 'CASH' : 'TF',
+        subMetode: item.akun,
+        nama: `Pelunasan ${isPiutang ? 'Piutang' : 'Hutang'}: ${item.orang}`,
+        nominal: item.nominal,
+        timestamp: now,
+        lastUpdated: now
+    });
+
+    item.lunas = true;
+    saveKasbonLocalAndCloud();
+    renderKasbonGrid();
+    showToast(`Kasbon ${item.orang} ditandai LUNAS & saldo diperbarui!`, 'success');
+}
+
+function hapusKasbon(id) {
+    kasbonList = kasbonList.filter(x => x.id !== id);
+    saveKasbonLocalAndCloud();
+    renderKasbonGrid();
+    showToast('Catatan kasbon dihapus.', 'info');
+}
+
+function renderKasbonGrid() {
+    const grid = document.getElementById('kasbonGrid');
+    const empty = document.getElementById('kasbonEmptyState');
+    const sumPiutangEl = document.getElementById('kasbonSummaryPiutang');
+    const sumHutangEl = document.getElementById('kasbonSummaryHutang');
+    if (!grid) return;
+
+    let totalPiutang = 0;
+    let totalHutang = 0;
+    kasbonList.forEach(item => {
+        if (!item.lunas) {
+            if (item.tipe === 'PIUTANG') totalPiutang += Number(item.nominal || 0);
+            else totalHutang += Number(item.nominal || 0);
+        }
+    });
+    if (sumPiutangEl) sumPiutangEl.textContent = formatRupiah(totalPiutang);
+    if (sumHutangEl) sumHutangEl.textContent = formatRupiah(totalHutang);
+
+    if (kasbonList.length === 0) {
+        grid.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        return;
+    }
+    if (empty) empty.classList.add('hidden');
+
+    grid.innerHTML = kasbonList.map(item => {
+        const isPiutang = item.tipe === 'PIUTANG';
+        const badgeCls = isPiutang ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+        const statusBadge = item.lunas
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-emerald-400 border border-emerald-500/30">LUNAS</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls} border">${isPiutang ? 'Piutang' : 'Hutang'}</span>`;
+
+        return `
+        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3 ${item.lunas ? 'opacity-60' : ''}">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <div class="text-sm font-bold text-white">${item.orang}</div>
+                    <div class="text-[11px] text-slate-400">${item.catatan || 'Tanpa catatan'} ${item.due ? '• Tempo: ' + item.due : ''}</div>
+                </div>
+                ${statusBadge}
+            </div>
+            <div class="text-lg font-extrabold ${isPiutang ? 'text-emerald-400' : 'text-rose-400'} money-value">${formatRupiah(item.nominal)}</div>
+            <div class="flex items-center gap-2">
+                ${!item.lunas ? `<button type="button" onclick="lunasiKasbon('${item.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition active:scale-95"><i class="fa-solid fa-check mr-1"></i> Lunasi</button>` : ''}
+                <button type="button" onclick="hapusKasbon('${item.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 transition">
+                    <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// --------------------------------------------------------------------------
+// #7. SHARE RINGKASAN KE WHATSAPP & CETAK LAPORAN PDF VIP
+// --------------------------------------------------------------------------
+function shareRingkasanWA() {
+    const totalSaldo = document.getElementById('totalSaldoGabungan')?.textContent || 'Rp 0';
+    const pemasukan = document.getElementById('totalPemasukan')?.textContent || 'Rp 0';
+    const pengeluaran = document.getElementById('totalPengeluaran')?.textContent || 'Rp 0';
+    const savingRate = document.getElementById('savingRateInfo')?.textContent || '0%';
+
+    let walletLines = '';
+    for (const key in allSaldoData) {
+        const w = allSaldoData[key];
+        walletLines += `• ${w.nama || key}: ${formatRupiah(w.saldo || 0)}\n`;
+    }
+
+    const msg = `*💎 ADIT FINANCIAL SUITE - RINGKASAN VIP*\n` +
+        `Tanggal: ${getTodayDateString()}\n\n` +
+        `*Total Kekayaan Bersih:* ${totalSaldo}\n` +
+        `*Pemasukan:* ${pemasukan}\n` +
+        `*Pengeluaran:* ${pengeluaran}\n` +
+        `*Saving Rate:* ${savingRate}\n\n` +
+        `*Rincian Dompet:*\n${walletLines}`;
+
+    const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+}
+
+function cetakLaporanPDF() {
+    const vaultTitle = document.getElementById('sidebarBrandTitle')?.textContent || 'Adit Financial Vault';
+    const ownerName = document.getElementById('headerGreetingNama')?.textContent || 'Aditya Pratama';
+    const totalSaldo = document.getElementById('totalSaldoGabungan')?.textContent || 'Rp 0';
+    const pemasukan = document.getElementById('totalPemasukan')?.textContent || 'Rp 0';
+    const pengeluaran = document.getElementById('totalPengeluaran')?.textContent || 'Rp 0';
+
+    const walletRows = Object.keys(allSaldoData).map(k => {
+        const w = allSaldoData[k];
+        return `<tr><td>${w.nama || k}</td><td style="text-align:right;font-weight:700">${formatRupiah(w.saldo || 0)}</td></tr>`;
+    }).join('');
+
+    const recentRows = Object.keys(allTransactionsData)
+        .map(k => allTransactionsData[k])
+        .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''))
+        .slice(0, 20)
+        .map(t => `<tr><td>${t.tanggal || ''}</td><td>${t.jenis || ''}</td><td>${t.nama || '-'}</td><td style="text-align:right">${formatRupiah(t.nominal || 0)}</td></tr>`)
+        .join('');
+
+    const win = window.open('', '_blank', 'width=850,height=700');
+    if (!win) {
+        showToast('Izinkan popup browser untuk mencetak PDF!', 'warning');
+        return;
+    }
+    win.document.write(`<!DOCTYPE html><html><head><title>Laporan VIP - ${vaultTitle}</title>
+        <style>
+            body{font-family:Arial,sans-serif;padding:28px;color:#0f172a}
+            h1{margin:0;color:#b45309} .meta{color:#475569;font-size:13px;margin-bottom:20px}
+            .grid{display:flex;gap:12px;margin-bottom:20px}
+            .box{flex:1;padding:12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
+            table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px}
+            th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+            th{background:#0f172a;color:#fbbf24}
+        </style></head><body>
+        <h1>💎 ${vaultTitle}</h1>
+        <div class="meta">Pemilik: <strong>${ownerName}</strong> • Dicetak: ${new Date().toLocaleString('id-ID')}</div>
+        <div class="grid">
+            <div class="box"><small>Total Saldo</small><br><strong>${totalSaldo}</strong></div>
+            <div class="box"><small>Pemasukan</small><br><strong>${pemasukan}</strong></div>
+            <div class="box"><small>Pengeluaran</small><br><strong>${pengeluaran}</strong></div>
+        </div>
+        <h3>Saldo Dompet</h3>
+        <table><thead><tr><th>Dompet</th><th style="text-align:right">Saldo</th></tr></thead><tbody>${walletRows}</tbody></table>
+        <h3>20 Transaksi Terakhir</h3>
+        <table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th style="text-align:right">Nominal</th></tr></thead><tbody>${recentRows}</tbody></table>
+        <script>window.onload=function(){window.print();}</script>
+        </body></html>`);
+    win.document.close();
+}
+
+// --------------------------------------------------------------------------
+// #8. QUICK PRESET / TOMBOL TRANSAKSI FAVORIT (1-TAP INPUT)
+// --------------------------------------------------------------------------
+const DEFAULT_PRESETS = [
+    { id: 'pre_kopi', nama: 'Kopi', jenis: 'PENGELUARAN', akun: 'CASH', nominal: 15000 },
+    { id: 'pre_bensin', nama: 'Bensin', jenis: 'PENGELUARAN', akun: 'CASH', nominal: 50000 },
+    { id: 'pre_makan', nama: 'Makan', jenis: 'PENGELUARAN', akun: 'DANA', nominal: 25000 }
+];
+let quickPresets = [];
+
+function loadQuickPresets() {
+    try {
+        const raw = localStorage.getItem('ditfur_quick_presets');
+        quickPresets = raw ? JSON.parse(raw) : [...DEFAULT_PRESETS];
+    } catch (e) {
+        quickPresets = [...DEFAULT_PRESETS];
+    }
+    renderQuickPresets();
+}
+
+function saveQuickPresets() {
+    localStorage.setItem('ditfur_quick_presets', JSON.stringify(quickPresets));
+    try { settingsRef.child('quick_presets').set(quickPresets); } catch (e) {}
+}
+
+function bukaModalPreset() {
+    updateAllWalletDropdowns();
+    toggleModalVisibility('modalPreset', true);
+}
+
+function tutupModalPreset() {
+    toggleModalVisibility('modalPreset', false);
+}
+
+function handleSimpanPreset(e) {
+    e.preventDefault();
+    const nama = document.getElementById('presetNama').value.trim();
+    const jenis = document.getElementById('presetJenis').value;
+    const akun = document.getElementById('presetAkun').value;
+    const nominal = parseCleanNumber(document.getElementById('presetNominal').value);
+
+    if (!nama || nominal <= 0) {
+        showToast('Nama dan nominal preset wajib valid!', 'warning');
+        return;
+    }
+
+    quickPresets.push({ id: 'pre_' + Date.now(), nama, jenis, akun, nominal });
+    saveQuickPresets();
+    renderQuickPresets();
+    e.target.reset();
+    tutupModalPreset();
+    showToast('Preset transaksi 1-Tap ditambahkan!', 'success');
+}
+
+async function runQuickPreset(id) {
+    const p = quickPresets.find(x => x.id === id);
+    if (!p) return;
+    const now = firebase.database.ServerValue.TIMESTAMP;
+    const op = p.jenis === 'PEMASUKAN' ? 'add' : 'subtract';
+
+    await updateSaldo(p.akun, p.nominal, op);
+    await transaksiRef.push({
+        tanggal: getTodayDateString(),
+        jenis: p.jenis,
+        kategori: 'Quick Preset',
+        metode: p.akun === 'CASH' ? 'CASH' : 'TF',
+        subMetode: p.akun,
+        nama: p.nama,
+        nominal: p.nominal,
+        timestamp: now,
+        lastUpdated: now
+    });
+    showToast(`⚡ ${p.nama} (${formatRupiah(p.nominal)}) tercatat!`, 'success');
+}
+
+function deleteQuickPreset(id, evt) {
+    if (evt) evt.stopPropagation();
+    quickPresets = quickPresets.filter(x => x.id !== id);
+    saveQuickPresets();
+    renderQuickPresets();
+}
+
+function renderQuickPresets() {
+    const container = document.getElementById('quickPresetsContainer');
+    if (!container) return;
+    if (quickPresets.length === 0) {
+        container.innerHTML = '<span class="text-xs text-slate-500">Belum ada preset. Klik "+ Preset" untuk menambah.</span>';
+        return;
+    }
+
+    container.innerHTML = quickPresets.map(p => {
+        const isIn = p.jenis === 'PEMASUKAN';
+        const cls = isIn ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300' : 'border-amber-500/35 bg-amber-500/10 text-amber-300';
+        return `
+        <div class="inline-flex items-center rounded-xl border ${cls} overflow-hidden">
+            <button type="button" onclick="runQuickPreset('${p.id}')" class="px-3 py-1.5 text-xs font-bold hover:bg-white/5 transition active:scale-95">
+                ⚡ ${p.nama} • ${formatRupiah(p.nominal)}
+            </button>
+            <button type="button" onclick="deleteQuickPreset('${p.id}', event)" title="Hapus Preset" class="px-2 py-1.5 text-[10px] opacity-60 hover:opacity-100 hover:text-rose-400">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>`;
+    }).join('');
+}
+
+// --------------------------------------------------------------------------
+// #10. LOG AKTIVITAS KEAMANAN & BIOMETRIK (WEBAUTHN)
+// --------------------------------------------------------------------------
+function recordSecurityLog(eventText, status = 'info') {
+    let logs = [];
+    try {
+        logs = JSON.parse(localStorage.getItem('ditfur_security_logs') || '[]');
+    } catch (e) {}
+
+    logs.unshift({
+        time: new Date().toLocaleString('id-ID'),
+        event: eventText,
+        status,
+        device: navigator.platform || 'Browser'
+    });
+    if (logs.length > 30) logs = logs.slice(0, 30);
+    localStorage.setItem('ditfur_security_logs', JSON.stringify(logs));
+    renderSecurityLogs();
+}
+
+function renderSecurityLogs() {
+    const el = document.getElementById('securityLogsList');
+    if (!el) return;
+    let logs = [];
+    try {
+        logs = JSON.parse(localStorage.getItem('ditfur_security_logs') || '[]');
+    } catch (e) {}
+
+    if (logs.length === 0) {
+        el.innerHTML = '<div class="text-xs text-slate-500 text-center py-4">Belum ada catatan aktivitas keamanan.</div>';
+        return;
+    }
+
+    el.innerHTML = logs.map(l => {
+        const dotCls = l.status === 'success' ? 'bg-emerald-400' : (l.status === 'danger' ? 'bg-rose-500' : (l.status === 'warning' ? 'bg-amber-400' : 'bg-cyan-400'));
+        return `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full ${dotCls} shrink-0"></span>
+                <div class="truncate">
+                    <div class="font-semibold text-white truncate">${l.event}</div>
+                    <div class="text-[10px] text-slate-400">${l.time} • ${l.device}</div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function updateBiometricUI() {
+    const enabled = Boolean(localStorage.getItem('ditfur_biometric_cred_id'));
+    const btnUnlock = document.getElementById('btnBiometricUnlock');
+    const lbl = document.getElementById('biometricBtnLabel');
+    if (btnUnlock) {
+        if (enabled && window.PublicKeyCredential) btnUnlock.classList.remove('hidden');
+        else btnUnlock.classList.add('hidden');
+    }
+    if (lbl) {
+        lbl.textContent = enabled ? 'Nonaktifkan Sidik Jari / Face ID' : 'Aktifkan Sidik Jari / Face ID';
+    }
+}
+
+async function toggleBiometricSetup() {
+    const existing = localStorage.getItem('ditfur_biometric_cred_id');
+    if (existing) {
+        localStorage.removeItem('ditfur_biometric_cred_id');
+        updateBiometricUI();
+        recordSecurityLog('Biometrik dinonaktifkan', 'info');
+        showToast('Login biometrik dinonaktifkan.', 'info');
+        return;
+    }
+
+    if (!window.PublicKeyCredential) {
+        showToast('Browser/perangkat ini belum mendukung WebAuthn Biometrik.', 'warning');
+        return;
+    }
+
+    try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const cred = await navigator.credentials.create({
+            publicKey: {
+                challenge,
+                rp: { name: 'Adit Financial Suite' },
+                user: { id: new Uint8Array(16), name: 'adit-vault', displayName: 'Adit VIP' },
+                pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'preferred' },
+                timeout: 60000
+            }
+        });
+        const rawId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        localStorage.setItem('ditfur_biometric_cred_id', rawId);
+        updateBiometricUI();
+        recordSecurityLog('Sidik Jari / Face ID diaktifkan', 'success');
+        showToast('Sidik Jari / Face ID berhasil diaktifkan!', 'success');
+    } catch (err) {
+        showToast('Gagal mengaktifkan biometrik: ' + (err.message || 'dibatalkan'), 'error');
+    }
+}
+
+async function handleBiometricUnlock() {
+    const rawIdB64 = localStorage.getItem('ditfur_biometric_cred_id');
+    if (!rawIdB64 || !window.PublicKeyCredential) return;
+    try {
+        const rawId = Uint8Array.from(atob(rawIdB64), c => c.charCodeAt(0));
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        await navigator.credentials.get({
+            publicKey: {
+                challenge,
+                allowCredentials: [{ id: rawId, type: 'public-key' }],
+                userVerification: 'preferred',
+                timeout: 60000
+            }
+        });
+
+        sessionStorage.setItem('ditfur_auth', 'true');
+        initDashboardData();
+        const overlay = document.getElementById('authOverlay');
+        if (overlay) overlay.style.display = 'none';
+        recordSecurityLog('Brankas dibuka via Biometrik', 'success');
+        showToast('🔓 Brankas dibuka via Biometrik!', 'success');
+        resetSessionCountdown();
+    } catch (err) {
+        recordSecurityLog('Verifikasi biometrik gagal/dibatalkan', 'warning');
+        showToast('Verifikasi biometrik gagal. Gunakan 4-PIN.', 'error');
+    }
+}
+
+function initEliteUpgradeFeatures() {
+    updateBudgetLimitUI();
+    loadQuickPresets();
+    loadRecurringList();
+    loadKasbonList();
+    renderSecurityLogs();
+    updateBiometricUI();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    updateBiometricUI();
+    renderSecurityLogs();
+});

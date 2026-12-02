@@ -1,0 +1,18 @@
+{
+  "name": "Adit Financial Suite - VIP Elite Gold",
+  "short_name": "Adit Vault",
+  "description": "Personal Financial Vault VIP Elite Gold dengan Multi-Dompet, Smart Parser, Target Tabungan, dan Keamanan 4-PIN.",
+  "start_url": "./money.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080c15",
+  "theme_color": "#080c15",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23080c15'/%3E%3Crect x='24' y='24' width='464' height='464' rx='96' fill='none' stroke='%23f59e0b' stroke-width='16'/%3E%3Cpath d='M120 340h272v36H120zm16-32l-24-136 88 64 56-96 56 96 88-64-24 136z' fill='%23fbbf24'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

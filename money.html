@@ -4,6 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080c15">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
     <title>💎 Adit Financial Suite - Smart Luxury Personal Vault</title>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
@@ -161,6 +165,10 @@
                     class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 hover:from-amber-300 hover:to-yellow-500 text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-amber-500/25 active:scale-[0.97] transition-transform duration-75 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-lock-open text-xs"></i> Buka Kunci Akses
                 </button>
+                <button type="button" id="btnBiometricUnlock" onclick="handleBiometricUnlock()"
+                    class="hidden w-full mt-2.5 py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-bold text-xs tracking-wide active:scale-[0.97] transition-transform duration-75 items-center justify-center gap-2">
+                    <i class="fa-solid fa-fingerprint text-sm text-amber-400"></i> Buka dengan Sidik Jari / Face ID
+                </button>
             </form>
 
             <div class="mt-4 flex items-center justify-center">
@@ -282,6 +290,14 @@
                         <span>Target Tabungan</span>
                     </div>
                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">Impian</span>
+                </button>
+
+                <button type="button" id="navBtn-rutin" onclick="switchTab('rutin')" class="nav-menu-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-repeat text-sm text-slate-400 group-hover:text-amber-400 transition"></i>
+                        <span>Rutin & Kasbon</span>
+                    </div>
+                    <span id="navRutinDueBadge" class="hidden px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">0</span>
                 </button>
 
                 <button type="button" id="navBtn-profil" onclick="switchTab('profil')" class="nav-menu-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-900 font-semibold text-xs transition group text-left">
@@ -450,6 +466,42 @@
                 </div>
 
             </section>
+
+            <!-- BUDGET & LIMIT PENGELUARAN WIDGET (HARIAN & BULANAN) -->
+            <section id="budgetLimitWidget" class="p-5 sm:p-6 rounded-3xl bg-[#0f172a]/95 border border-amber-500/20 shadow-xl space-y-4">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-gauge-high text-amber-400"></i> Limit Pengeluaran (Budget Guard)
+                        </h3>
+                        <span id="limitWarningBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">⚠️ Mendekati / Lewat Limit</span>
+                    </div>
+                    <button type="button" onclick="bukaModalLimit()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/35 text-amber-300 font-bold text-xs flex items-center gap-1.5 active:scale-95">
+                        <i class="fa-solid fa-sliders text-[10px]"></i> Atur Limit
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-400 font-semibold">Limit Harian (Hari Ini)</span>
+                            <span id="limitDailyText" class="font-extrabold text-white">Rp 0 / Belum Diatur</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                            <div id="limitDailyBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-400 font-semibold">Limit Bulanan (Bulan Ini)</span>
+                            <span id="limitMonthlyText" class="font-extrabold text-white">Rp 0 / Belum Diatur</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                            <div id="limitMonthlyBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
                 <section id="section-dompet-dashboard" class="space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
@@ -620,7 +672,15 @@
 
                         <button type="button" onclick="exportToCSV()" title="Unduh CSV/Excel"
                             class="py-2.5 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 hover:text-emerald-100 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm active:scale-95">
-                            <i class="fa-solid fa-file-excel text-emerald-400"></i> Export CSV
+                            <i class="fa-solid fa-file-excel text-emerald-400"></i> CSV
+                        </button>
+                        <button type="button" onclick="shareRingkasanWA()" title="Share Ringkasan ke WhatsApp"
+                            class="py-2.5 px-3.5 rounded-xl bg-green-500/15 hover:bg-green-500/25 border border-green-500/40 text-green-300 hover:text-green-100 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm active:scale-95">
+                            <i class="fa-brands fa-whatsapp text-green-400"></i> Share WA
+                        </button>
+                        <button type="button" onclick="cetakLaporanPDF()" title="Cetak Laporan PDF VIP"
+                            class="py-2.5 px-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 hover:text-amber-100 font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm active:scale-95">
+                            <i class="fa-solid fa-file-pdf text-amber-400"></i> PDF VIP
                         </button>
                     </div>
                 </div>
@@ -708,6 +768,21 @@
             <!-- ============================================================== -->
             <div id="tab-catat" class="tab-content hidden space-y-7">
                 <section id="section-form-transaksi" class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-slate-800 shadow-2xl space-y-6">
+
+                <!-- Quick Presets (1-Tap Input) -->
+                <div class="pb-5 border-b border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-400"></i> Quick Preset (1-Tap Langsung Catat)
+                        </h3>
+                        <button type="button" onclick="bukaModalPreset()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 font-bold text-[11px] flex items-center gap-1 active:scale-95">
+                            <i class="fa-solid fa-plus"></i> Tambah Preset
+                        </button>
+                    </div>
+                    <div id="quickPresetsContainer" class="flex flex-wrap gap-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
 
                 <!-- Fast Parser AI Text Input -->
                 <div class="pb-6 border-b border-slate-800">
@@ -855,6 +930,29 @@
                         </div>
                     </div>
 
+                    <!-- Lampirkan Foto Struk / Nota (Opsional) -->
+                    <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-camera text-amber-400"></i> Lampirkan Foto Struk / Nota (Opsional)
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="document.getElementById('transaksiStrukInput').click()"
+                                    class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/35 text-amber-300 font-bold text-[11px] flex items-center gap-1.5 active:scale-95">
+                                    <i class="fa-solid fa-image"></i> Pilih / Foto Struk
+                                </button>
+                                <button type="button" id="btnClearStruk" onclick="clearStrukPhoto()"
+                                    class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 font-bold text-[11px] active:scale-95">
+                                    Hapus
+                                </button>
+                            </div>
+                        </div>
+                        <input type="file" id="transaksiStrukInput" accept="image/*" capture="environment" onchange="handleStrukUpload(event)" class="hidden">
+                        <div id="transaksiStrukPreviewWrap" class="hidden">
+                            <img id="transaksiStrukPreview" src="" alt="Preview Struk" class="max-h-36 rounded-xl border border-amber-500/30 object-contain">
+                        </div>
+                    </div>
+
                     <button type="submit" id="btnSubmitForm"
                         class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 hover:from-amber-300 hover:to-yellow-500 text-slate-950 font-black text-xs tracking-wide shadow-lg shadow-amber-500/25 active:scale-[0.98] transition-transform duration-75 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-plus-circle"></i> Simpan Transaksi
@@ -909,6 +1007,25 @@
                         <canvas id="keuanganChartFull"></canvas>
                     </div>
                 </div>
+
+                <!-- Grafik Tren Arus Kas (7 Hari / 12 Bulan) -->
+                <div class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/90 border border-amber-500/20 shadow-2xl space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-amber-400"></i> Tren Pemasukan vs Pengeluaran
+                            </h3>
+                            <p class="text-xs text-slate-400">Pantau naik-turunnya arus kas harian atau bulanan Anda</p>
+                        </div>
+                        <div class="flex items-center gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800 self-start sm:self-auto">
+                            <button type="button" id="btnTrend7D" onclick="switchTrendMode('7D')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">7 Hari</button>
+                            <button type="button" id="btnTrend12M" onclick="switchTrendMode('12M')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white">12 Bulan</button>
+                        </div>
+                    </div>
+                    <div class="relative h-72 sm:h-80 w-full">
+                        <canvas id="trendCashflowChart"></canvas>
+                    </div>
+                </div>
             </div>
 
             <!-- ============================================================== -->
@@ -940,6 +1057,59 @@
                     <p class="text-xs text-slate-400">Belum ada target impian yang dibuat. Klik tombol di atas untuk membuat rencana tabungan liburan atau wishlist!</p>
                 </div>
             </section>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 8: TRANSAKSI RUTIN & CATATAN KASBON (HUTANG / PIUTANG)     -->
+            <!-- ============================================================== -->
+            <div id="tab-rutin" class="tab-content hidden space-y-7">
+                <!-- SECTION A: TRANSAKSI RUTIN / TAGIHAN BULANAN -->
+                <section class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/95 border border-amber-500/25 shadow-2xl space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-repeat text-amber-400"></i> Transaksi Rutin & Tagihan Bulanan
+                            </h2>
+                            <p class="text-xs text-slate-400">Catat gaji, kos, listrik, internet, atau cicilan tetap dengan 1 klik setiap bulan</p>
+                        </div>
+                        <button type="button" onclick="bukaModalRecurring()"
+                            class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 text-slate-950 font-black text-xs flex items-center gap-1.5 self-start sm:self-auto active:scale-95">
+                            <i class="fa-solid fa-plus-circle"></i> Tambah Rutin
+                        </button>
+                    </div>
+                    <div id="recurringGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    <div id="recurringEmptyState" class="hidden py-6 text-center text-xs text-slate-400">Belum ada jadwal transaksi rutin. Klik "+ Tambah Rutin" untuk menambahkan.</div>
+                </section>
+
+                <!-- SECTION B: CATATAN HUTANG & PIUTANG (KASBON) -->
+                <section class="p-6 sm:p-7 rounded-3xl bg-[#0f172a]/95 border border-slate-800 shadow-2xl space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-handshake text-cyan-400"></i> Catatan Hutang & Piutang (Kasbon)
+                            </h2>
+                            <p class="text-xs text-slate-400">Pantau uang Anda yang dipinjam teman atau hutang yang belum dilunasi</p>
+                        </div>
+                        <button type="button" onclick="bukaModalKasbon()"
+                            class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs flex items-center gap-1.5 self-start sm:self-auto active:scale-95">
+                            <i class="fa-solid fa-plus-circle"></i> Catat Kasbon
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-slate-950/70 border border-emerald-500/25">
+                            <span class="text-[11px] font-bold uppercase text-slate-400">Total Piutang (Orang Pinjam ke Anda)</span>
+                            <div id="kasbonSummaryPiutang" class="text-xl font-extrabold text-emerald-400 mt-1 money-value">Rp 0</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-950/70 border border-rose-500/25">
+                            <span class="text-[11px] font-bold uppercase text-slate-400">Total Hutang (Belum Lunas)</span>
+                            <div id="kasbonSummaryHutang" class="text-xl font-extrabold text-rose-400 mt-1 money-value">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div id="kasbonGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    <div id="kasbonEmptyState" class="hidden py-6 text-center text-xs text-slate-400">Belum ada catatan hutang atau piutang.</div>
+                </section>
             </div>
 
             <!-- ============================================================== -->
@@ -1078,6 +1248,14 @@
                             class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-2 transition shadow-md shadow-amber-500/20 active:scale-95">
                             <i class="fa-solid fa-key"></i> Ganti PIN 4 Digit
                         </button>
+                        <button type="button" id="btnToggleBiometric" onclick="toggleBiometricSetup()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-fingerprint"></i> <span id="biometricBtnLabel">Aktifkan Sidik Jari / Face ID</span>
+                        </button>
+                        <button type="button" id="btnInstallPWA" onclick="installPWA()"
+                            class="hidden px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-mobile-screen-button"></i> Install Aplikasi ke HP
+                        </button>
                         <button type="button" onclick="bukaHubungi()"
                             class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs flex items-center gap-2 transition active:scale-95">
                             <i class="fa-solid fa-headset text-amber-400"></i> Hubungi Adit
@@ -1086,6 +1264,19 @@
                             class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center gap-2 transition active:scale-95">
                             <i class="fa-solid fa-power-off"></i> Kunci Sesi
                         </button>
+                    </div>
+
+                    <!-- Security Activity Log (10) -->
+                    <div class="pt-5 border-t border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock-rotate-left"></i> Log Aktivitas Keamanan Brankas
+                            </h4>
+                            <span class="text-[10px] text-slate-400">15 Aktivitas Terakhir</span>
+                        </div>
+                        <div id="securityLogsList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            <div class="text-xs text-slate-500 text-center py-4">Memuat log keamanan...</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1532,6 +1723,197 @@
                 <div class="flex items-center gap-2 pt-2">
                     <button type="button" onclick="tutupModalEditDompet()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Batal</button>
                     <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-cyan-500/20 transition">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL ATUR LIMIT PENGELUARAN (BUDGET GUARD)                    -->
+    <!-- ============================================================== -->
+    <div id="modalLimit" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/90 p-4">
+        <div class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-amber-500/30 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gauge-high text-amber-400"></i> Atur Limit Pengeluaran
+                </h3>
+                <button type="button" onclick="tutupModalLimit()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <form id="limitForm" onsubmit="handleSimpanLimit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Limit Pengeluaran Harian (Rp, isi 0 untuk nonaktif):</label>
+                    <input type="text" id="inputLimitDaily" inputmode="numeric" placeholder="Contoh: 150.000"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Limit Pengeluaran Bulanan (Rp, isi 0 untuk nonaktif):</label>
+                    <input type="text" id="inputLimitMonthly" inputmode="numeric" placeholder="Contoh: 3.000.000"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="tutupModalLimit()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 text-slate-950 font-black text-xs">Simpan Limit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL TAMBAH QUICK PRESET (1-TAP INPUT)                        -->
+    <!-- ============================================================== -->
+    <div id="modalPreset" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/90 p-4">
+        <div class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-amber-500/30 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-amber-400"></i> Tambah Quick Preset (1-Tap)
+                </h3>
+                <button type="button" onclick="tutupModalPreset()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <form id="presetForm" onsubmit="handleSimpanPreset(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Preset / Transaksi:</label>
+                    <input type="text" id="presetNama" required placeholder="Contoh: Kopi Susu / Bensin Motor / Parkir"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Jenis:</label>
+                        <select id="presetJenis" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                            <option value="PENGELUARAN">Pengeluaran</option>
+                            <option value="PEMASUKAN">Pemasukan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Dompet:</label>
+                        <select id="presetAkun" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nominal (Rp):</label>
+                    <input type="text" id="presetNominal" required inputmode="numeric" placeholder="15.000"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="tutupModalPreset()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 text-slate-950 font-black text-xs">Simpan Preset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL TAMBAH TRANSAKSI RUTIN                                   -->
+    <!-- ============================================================== -->
+    <div id="modalRecurring" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/90 p-4">
+        <div class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-amber-500/30 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-repeat text-amber-400"></i> Tambah Transaksi Rutin
+                </h3>
+                <button type="button" onclick="tutupModalRecurring()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <form id="recurringForm" onsubmit="handleSimpanRecurring(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Tagihan / Pemasukan Rutin:</label>
+                    <input type="text" id="recurringNama" required placeholder="Contoh: Gaji Bulanan / Bayar WiFi / Kos"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Jenis:</label>
+                        <select id="recurringJenis" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                            <option value="PENGELUARAN">Pengeluaran</option>
+                            <option value="PEMASUKAN">Pemasukan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Dompet:</label>
+                        <select id="recurringAkun" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nominal (Rp):</label>
+                        <input type="text" id="recurringNominal" required inputmode="numeric" placeholder="500.000"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')"
+                            class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tanggal Jatuh Tempo (1-31):</label>
+                        <input type="number" id="recurringDueDay" min="1" max="31" value="1" required
+                            class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="tutupModalRecurring()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 text-slate-950 font-black text-xs">Simpan Jadwal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL CATAT KASBON (HUTANG & PIUTANG)                          -->
+    <!-- ============================================================== -->
+    <div id="modalKasbon" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/90 p-4">
+        <div class="relative w-full max-w-md p-6 sm:p-7 rounded-3xl bg-slate-900 border border-cyan-500/30 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-handshake text-cyan-400"></i> Catat Hutang / Piutang
+                </h3>
+                <button type="button" onclick="tutupModalKasbon()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <form id="kasbonForm" onsubmit="handleSimpanKasbon(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Orang / Pihak:</label>
+                    <input type="text" id="kasbonOrang" required placeholder="Contoh: Budi / Andi / Warung"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tipe Kasbon:</label>
+                        <select id="kasbonTipe" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                            <option value="PIUTANG">Piutang (Orang Pinjam)</option>
+                            <option value="HUTANG">Hutang (Saya Pinjam)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Dompet Terkait:</label>
+                        <select id="kasbonAkun" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nominal (Rp):</label>
+                        <input type="text" id="kasbonNominal" required inputmode="numeric" placeholder="100.000"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')"
+                            class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Jatuh Tempo:</label>
+                        <input type="date" id="kasbonDue"
+                            class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Catatan (Opsional):</label>
+                    <input type="text" id="kasbonCatatan" placeholder="Contoh: Pinjam buat bayar bensin"
+                        class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400">
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="tutupModalKasbon()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Batal</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs">Simpan Kasbon</button>
                 </div>
             </form>
         </div>
