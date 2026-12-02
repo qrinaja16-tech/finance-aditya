@@ -64,13 +64,13 @@ function switchTab(tabId) {
     }
 
     if (tabId === 'chart') {
-        setTimeout(() => {
+        requestAnimationFrame(() => {
             if (typeof renderFullChart === 'function') renderFullChart();
-        }, 50);
+        });
     }
 
     closeMobileSidebar();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
 }
 
 function editSingleSaldo(key) {
@@ -356,11 +356,11 @@ function checkAuthSession() {
     }
 }
 
-// PIN Input Handlers (Maksimal 10 Karakter - Ultra Fast Zero Lag)
+// PIN Input Handlers (Strictly 4 Digits - Ultra Fast <= 0.1s Zero Lag)
 let _lastPinTap = 0;
 function appendPin(val) {
     const now = performance.now();
-    if (now - _lastPinTap < 40) return;
+    if (now - _lastPinTap < 15) return;
     _lastPinTap = now;
 
     if (isBruteForceLocked()) return;
@@ -369,10 +369,10 @@ function appendPin(val) {
     if (input.value.length < 4) {
         input.value += val;
         if (input.value.length === 4) {
-            // Auto submit immediately upon 4th digit (0 lag)
+            // Auto submit immediately upon 4th digit (< 0.1s)
             setTimeout(() => {
                 handlePinSubmit(new Event('submit'));
-            }, 60);
+            }, 15);
         }
     }
 }
@@ -474,7 +474,7 @@ async function handlePinSubmit(e) {
     const customHash = localStorage.getItem("finance_custom_pin_hash");
     const isValid = (customHash && customHash === hashedInput) || AUTHORIZED_HASHES.includes(hashedInput);
 
-    // 3. Jeda verifikasi tepat 400ms (maksimal 0.5 detik) agar terasa mulus dan responsif
+    // 3. Verifikasi instan (30ms, total < 0.1 detik)
     setTimeout(() => {
         if (isValid) {
             // Berhasil Login
@@ -485,7 +485,7 @@ async function handlePinSubmit(e) {
             initDashboardData();
 
             btnUnlock.innerHTML = '<i class="fa-solid fa-check text-xs text-emerald-300"></i> <span class="text-emerald-100 font-extrabold">Akses Terbuka!</span>';
-            btnUnlock.classList.remove("from-cyan-500", "via-blue-600", "to-indigo-600");
+            btnUnlock.classList.remove("from-amber-400", "via-amber-500", "to-yellow-600");
             btnUnlock.classList.add("from-emerald-500", "to-emerald-600");
 
             const overlay = document.getElementById("authOverlay");
@@ -497,8 +497,8 @@ async function handlePinSubmit(e) {
                 input.disabled = false;
                 btnUnlock.innerHTML = originalBtnHtml;
                 btnUnlock.classList.remove("from-emerald-500", "to-emerald-600", "opacity-90");
-                btnUnlock.classList.add("from-cyan-500", "via-blue-600", "to-indigo-600");
-            }, 300);
+                btnUnlock.classList.add("from-amber-400", "via-amber-500", "to-yellow-600");
+            }, 75);
 
             showToast("🔓 Akses Brankas Terbuka!", "success");
             resetSessionCountdown();
@@ -520,7 +520,7 @@ async function handlePinSubmit(e) {
                 input.focus();
             }
         }
-    }, 400); // Maksimal 0.5 detik (400ms)
+    }, 30); // Ultra fast < 0.1s response
 }
 
 function updateAttemptsBadge() {
@@ -642,7 +642,7 @@ function handleSessionTimeout() {
     secretModal.classList.add("flex");
     
     document.getElementById("secretCodeInput").value = '';
-    setTimeout(() => document.getElementById("secretCodeInput").focus(), 200);
+    setTimeout(() => document.getElementById("secretCodeInput")?.focus(), 40);
 
     showToast("⏱️ Sesi Waktu Habis (00:00)! Masukkan Kode Rahasia", "warning");
 }
@@ -674,7 +674,7 @@ async function handleSecretCodeSubmit(e) {
 
         const authOverlay = document.getElementById("authOverlay");
         authOverlay.classList.add("opacity-0", "pointer-events-none");
-        setTimeout(() => authOverlay.style.display = "none", 400);
+        setTimeout(() => authOverlay.style.display = "none", 75);
 
         input.value = '';
 
@@ -712,7 +712,7 @@ function lemparKePinModal() {
     
     document.getElementById("authSubtitle").textContent = "Masukkan PIN Akses Anda (Maksimal 10 Karakter)";
     document.getElementById("authPinInput").value = '';
-    setTimeout(() => document.getElementById("authPinInput").focus(), 200);
+    setTimeout(() => document.getElementById("authPinInput")?.focus(), 40);
 
     showToast("Silakan masukkan PIN masuk Anda.", "info");
 }
@@ -720,14 +720,14 @@ function lemparKePinModal() {
 function bukaModalSecretCodeDariPin() {
     const authOverlay = document.getElementById("authOverlay");
     authOverlay.classList.add("opacity-0", "pointer-events-none");
-    setTimeout(() => authOverlay.style.display = "none", 400);
+    setTimeout(() => authOverlay.style.display = "none", 75);
 
     const secretModal = document.getElementById("modalSecretCode");
     secretModal.classList.remove("hidden");
     secretModal.classList.add("flex");
     
     document.getElementById("secretCodeInput").value = '';
-    setTimeout(() => document.getElementById("secretCodeInput").focus(), 200);
+    setTimeout(() => document.getElementById("secretCodeInput")?.focus(), 40);
 }
 
 function handleLogout() {
@@ -764,7 +764,7 @@ function bukaModalGantiPin() {
     const modal = document.getElementById('modalGantiPin');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
-    setTimeout(() => document.getElementById('gantiPinKodeRahasia').focus(), 150);
+    setTimeout(() => document.getElementById("gantiPinKodeRahasia")?.focus(), 40);
 }
 
 function tutupModalGantiPin() {
@@ -1629,10 +1629,10 @@ function renderSaldoTable() {
     if (dashContainer) dashContainer.innerHTML = cardsHtml;
     if (dompetContainer) dompetContainer.innerHTML = cardsHtml;
 
-    // 3. Update Brankas Table (saldoTableBody)
+    // 3. Update Brankas Table (saldoTableBody) in ONE fast DOM pass
     const tbody = document.getElementById('saldoTableBody');
     if (tbody) {
-        tbody.innerHTML = '';
+        const rowsHtml = [];
         walletKeys.forEach(key => {
             const item = allSaldoData[key] || {};
             const nama = item.nama || AKUN_SALDO[key] || key;
@@ -1642,47 +1642,69 @@ function renderSaldoTable() {
             const colorKey = item.color || (DEFAULT_WALLETS[key]?.color) || 'cyan';
             const theme = getWalletThemeClasses(colorKey);
 
-            const row = tbody.insertRow();
-            row.className = "hover:bg-slate-800/40 transition border-b border-slate-800/50";
+            rowsHtml.push(`
+                <tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/50">
+                    <td class="py-3.5 px-4 font-semibold text-white">
+                        <div class="flex items-center gap-2.5 text-xs">
+                            <div class="w-7 h-7 rounded-lg ${theme.badge} border flex items-center justify-center shrink-0">
+                                <i class="fa-solid ${icon} text-xs"></i>
+                            </div>
+                            <span class="truncate">${nama}</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-400">
+                        <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-medium text-[11px] border border-slate-700/80">${norek}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-extrabold text-amber-300 text-xs saldo-value">
+                        ${formatRupiah(saldoVal)}
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                            <button type="button" onclick="handleManualEditSaldo('${key}')" title="Set Saldo Riil"
+                                class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-white border border-slate-700 text-xs font-bold transition-colors flex items-center gap-1 active:scale-95">
+                                <i class="fa-solid fa-pen text-[10px]"></i> Saldo
+                            </button>
+                            <button type="button" onclick="bukaModalEditDompet('${key}')" title="Edit Pengaturan Dompet"
+                                class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition-colors flex items-center gap-1 active:scale-95">
+                                <i class="fa-solid fa-gear text-[10px]"></i> Info
+                            </button>
+                            <button type="button" onclick="handleHapusDompet('${key}')" title="Hapus Dompet (Wajib Rp 0)"
+                                class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 border border-rose-500/30 text-xs font-bold transition-colors flex items-center gap-1 active:scale-95">
+                                <i class="fa-solid fa-trash-can text-[10px]"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `);
+        });
+        tbody.innerHTML = rowsHtml.join('');
+    }
 
-            // Col 1: Akun
-            const akunCell = row.insertCell();
-            akunCell.className = "py-3.5 px-4 font-semibold text-white flex items-center gap-2.5 text-xs";
-            akunCell.innerHTML = `<div class="w-7 h-7 rounded-lg ${theme.badge} border flex items-center justify-center shrink-0">
-                <i class="fa-solid ${icon} text-xs"></i>
-            </div>
-            <span class="truncate">${nama}</span>`;
+    // 3b. Update Sidebar Wallet Count Badge & Catat Tab Live Wallets Bar
+    const navCount = document.getElementById('navDompetCount');
+    if (navCount) navCount.textContent = walletKeys.length;
 
-            // Col 2: Tipe & Info
-            const infoCell = row.insertCell();
-            infoCell.className = "py-3.5 px-4 text-xs text-slate-400";
-            infoCell.innerHTML = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-medium text-[11px] border border-slate-700/80">${norek}</span>`;
-
-            // Col 3: Saldo Riil
-            const saldoCell = row.insertCell();
-            saldoCell.className = "py-3.5 px-4 text-right font-extrabold text-cyan-400 text-xs saldo-value";
-            saldoCell.textContent = formatRupiah(saldoVal);
-
-            // Col 4: Aksi (Edit Saldo, Edit Info, Hapus)
-            const aksiCell = row.insertCell();
-            aksiCell.className = "py-3.5 px-4 text-center";
-            aksiCell.innerHTML = `
-                <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                    <button type="button" onclick="handleManualEditSaldo('${key}')" title="Set Saldo Riil"
-                        class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-white border border-slate-700 text-xs font-bold transition flex items-center gap-1">
-                        <i class="fa-solid fa-pen text-[10px]"></i> Saldo
-                    </button>
-                    <button type="button" onclick="bukaModalEditDompet('${key}')" title="Edit Pengaturan Dompet"
-                        class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition flex items-center gap-1">
-                        <i class="fa-solid fa-gear text-[10px]"></i> Info
-                    </button>
-                    <button type="button" onclick="handleHapusDompet('${key}')" title="Hapus Dompet (Wajib Rp 0)"
-                        class="px-2.5 py-1 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 border border-rose-500/30 text-xs font-bold transition flex items-center gap-1">
-                        <i class="fa-solid fa-trash-can text-[10px]"></i> Hapus
-                    </button>
+    const catatBar = document.getElementById('catatLiveWalletsBar');
+    if (catatBar) {
+        catatBar.innerHTML = walletKeys.map(key => {
+            const item = allSaldoData[key] || {};
+            const nama = item.nama || AKUN_SALDO[key] || key;
+            const saldoVal = (item && !isNaN(item.saldo)) ? Number(item.saldo) : 0;
+            const icon = item.icon || getWalletIcon(item.tipe, key);
+            const colorKey = item.color || (DEFAULT_WALLETS[key]?.color) || 'cyan';
+            const theme = getWalletThemeClasses(colorKey);
+            return `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/80">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-7 h-7 rounded-lg ${theme.badge} border flex items-center justify-center shrink-0">
+                            <i class="fa-solid ${icon} text-[11px]"></i>
+                        </div>
+                        <span class="text-xs font-bold text-white truncate">${nama}</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-amber-300 shrink-0 ml-2 saldo-value">${formatRupiah(saldoVal)}</span>
                 </div>
             `;
-        });
+        }).join('');
     }
 
     // 4. Update All Dropdown Options in Forms
@@ -2003,7 +2025,7 @@ function bukaModalTarget() {
     const modal = document.getElementById('modalTarget');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
-    setTimeout(() => document.getElementById('targetNama').focus(), 150);
+    setTimeout(() => document.getElementById("targetNama")?.focus(), 40);
 }
 
 function tutupModalTarget() {
@@ -2597,8 +2619,8 @@ function listenForTransactions() {
 
 function renderRecentTransactions(allData) {
     const container = document.getElementById('recentTransactionsList');
-    if (!container) return;
-    container.innerHTML = '';
+    const catatContainer = document.getElementById('catatRecentList');
+    if (!container && !catatContainer) return;
 
     const list = Object.keys(allData).map(k => ({ id: k, ...allData[k] }))
         .sort((a, b) => {
@@ -2609,23 +2631,24 @@ function renderRecentTransactions(allData) {
         }).slice(0, 8);
 
     if (list.length === 0) {
-        container.innerHTML = '<div class="text-xs text-slate-500 text-center py-6">Belum ada transaksi tercatat</div>';
+        const emptyHtml = '<div class="text-xs text-slate-500 text-center py-6">Belum ada transaksi tercatat</div>';
+        if (container) container.innerHTML = emptyHtml;
+        if (catatContainer) catatContainer.innerHTML = emptyHtml;
         return;
     }
 
-    list.forEach(item => {
+    const html = list.map(item => {
         const isIncome = item.jenis === 'PEMASUKAN';
         const isMutasi = item.jenis === 'MUTASI';
         
-        let icon = isIncome ? 'fa-arrow-down text-emerald-400' : (isMutasi ? 'fa-right-left text-amber-400' : 'fa-arrow-up text-rose-400');
-        let iconBg = isIncome ? 'bg-emerald-500/10 border-emerald-500/30' : (isMutasi ? 'bg-amber-500/10 border-amber-500/30' : 'bg-rose-500/10 border-rose-500/30');
-        let prefix = isIncome ? '+ ' : (isMutasi ? '⇄ ' : '- ');
-        let colorClass = isIncome ? 'text-emerald-400' : (isMutasi ? 'text-amber-400' : 'text-rose-400');
-        let wallet = item.metode === 'CASH' ? 'Cash' : (item.subMetode || item.metode || 'Dompet');
+        const icon = isIncome ? 'fa-arrow-down text-emerald-400' : (isMutasi ? 'fa-right-left text-amber-400' : 'fa-arrow-up text-rose-400');
+        const iconBg = isIncome ? 'bg-emerald-500/10 border-emerald-500/30' : (isMutasi ? 'bg-amber-500/10 border-amber-500/30' : 'bg-rose-500/10 border-rose-500/30');
+        const prefix = isIncome ? '+ ' : (isMutasi ? '⇄ ' : '- ');
+        const colorClass = isIncome ? 'text-emerald-400' : (isMutasi ? 'text-amber-400' : 'text-rose-400');
+        const wallet = item.metode === 'CASH' ? 'Cash' : (item.subMetode || item.metode || 'Dompet');
 
-        const div = document.createElement('div');
-        div.className = "flex items-center justify-between p-3 rounded-2xl bg-slate-900/70 border border-slate-800/80 hover:border-slate-700/80 transition";
-        div.innerHTML = `
+        return `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/70 border border-slate-800/80">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-xl ${iconBg} border flex items-center justify-center shrink-0">
                     <i class="fa-solid ${icon} text-xs"></i>
@@ -2641,9 +2664,11 @@ function renderRecentTransactions(allData) {
             <div class="text-right shrink-0 ml-3">
                 <div class="text-xs font-extrabold ${colorClass} money-value">${prefix}${formatRupiah(item.nominal || 0)}</div>
             </div>
-        `;
-        container.appendChild(div);
-    });
+        </div>`;
+    }).join('');
+
+    if (container) container.innerHTML = html;
+    if (catatContainer) catatContainer.innerHTML = html;
 }
 
 function renderDashboardAndTable(allData) {
@@ -2751,17 +2776,28 @@ function renderDashboardAndTable(allData) {
                (filteredTransactions[a].lastUpdated || filteredTransactions[a].timestamp || 0);
     });
 
+    // Update Summary Counters (Dashboard + Riwayat Transaksi Summary Bar)
+    const totalCountEl = document.getElementById('totalTransaksiCount');
+    if (totalCountEl) totalCountEl.textContent = sortedKeys.length;
+
+    const sbCount = document.getElementById('summaryBarCount');
+    if (sbCount) sbCount.textContent = `${sortedKeys.length} Transaksi`;
+    const sbIn = document.getElementById('summaryBarIn');
+    if (sbIn) sbIn.textContent = '+ ' + formatRupiah(totalPemasukan);
+    const sbOut = document.getElementById('summaryBarOut');
+    if (sbOut) sbOut.textContent = '- ' + formatRupiah(totalPengeluaran);
+    const sbMutasi = document.getElementById('summaryBarMutasi');
+    if (sbMutasi) sbMutasi.textContent = '⇄ ' + formatRupiah(totalMutasi);
+
     const emptyState = document.getElementById('tableEmptyState');
     if (emptyState) {
         if (sortedKeys.length === 0) emptyState.classList.remove('hidden');
         else emptyState.classList.add('hidden');
     }
 
+    const rowsHtml = [];
     sortedKeys.forEach(id => {
         const transaction = filteredTransactions[id];
-        const row = tbody.insertRow();
-        row.className = "hover:bg-slate-800/40 transition border-b border-slate-800/50";
-        
         let jenisBadge = '';
         let nominalPrefix = '';
         let nominalClass = '';
@@ -2784,37 +2820,33 @@ function renderDashboardAndTable(allData) {
             metodeDesc = `${transaction.subMetode} ➔ ${transaction.akunTujuan || 'DANA'}`;
         }
 
-        // Col 1: Tanggal
-        row.insertCell().innerHTML = `<span class="font-medium text-slate-300 py-3 px-4 inline-block">${transaction.tanggal}</span>`;
-        
-        // Col 2: Jenis (NO CATEGORY BADGE!)
-        row.insertCell().innerHTML = `<div class="py-3 px-4">${jenisBadge}</div>`;
-        
-        // Col 3: Metode / Akun
-        row.insertCell().innerHTML = `<div class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700/80"><i class="fa-solid fa-receipt text-slate-500 mr-1"></i>${metodeDesc}</span></div>`;
-        
-        // Col 4: Keterangan
-        row.insertCell().innerHTML = `<div class="py-3 px-4 font-semibold text-white">${transaction.nama || '-'}</div>`;
-        
-        // Col 5: Nominal
-        row.insertCell().innerHTML = `<div class="py-3 px-4 text-right font-extrabold ${nominalClass} table-nominal">${nominalPrefix}${formatRupiah(transaction.nominal || 0)}</div>`;
-        
-        // Col 6: Aksi (Edit & Hapus)
-        const aksiCell = row.insertCell();
-        aksiCell.className = "text-center py-3 px-4";
-        aksiCell.innerHTML = `
-            <div class="flex items-center justify-center gap-1.5">
-                <button type="button" onclick="populateEditForm('${id}', allTransactionsData['${id}'])" title="Edit Transaksi"
-                        class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-cyan-400 border border-slate-700 transition">
-                    <i class="fa-solid fa-pen text-xs"></i>
-                </button>
-                <button type="button" onclick="deleteTransaction('${id}')" title="Hapus Transaksi"
-                        class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition">
-                    <i class="fa-solid fa-trash text-xs"></i>
-                </button>
-            </div>
-        `;
+        rowsHtml.push(`
+            <tr class="hover:bg-slate-800/40 transition-colors border-b border-slate-800/50">
+                <td class="py-3 px-4 font-medium text-slate-300 whitespace-nowrap">${transaction.tanggal}</td>
+                <td class="py-3 px-4 whitespace-nowrap">${jenisBadge}</td>
+                <td class="py-3 px-4 whitespace-nowrap">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700/80"><i class="fa-solid fa-receipt text-slate-500 mr-1"></i>${metodeDesc}</span>
+                </td>
+                <td class="py-3 px-4 font-semibold text-white min-w-[140px]">${transaction.nama || '-'}</td>
+                <td class="py-3 px-4 text-right font-extrabold ${nominalClass} table-nominal whitespace-nowrap">${nominalPrefix}${formatRupiah(transaction.nominal || 0)}</td>
+                <td class="py-3 px-4 text-center whitespace-nowrap">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <button type="button" onclick="populateEditForm('${id}', allTransactionsData['${id}'])" title="Edit Transaksi"
+                                class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-400 border border-slate-700 transition-colors active:scale-95">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button type="button" onclick="deleteTransaction('${id}')" title="Hapus Transaksi"
+                                class="p-2 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition-colors active:scale-95">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `);
     });
+
+    // Single-pass DOM update (0ms layout thrash)
+    tbody.innerHTML = rowsHtml.join('');
 }
 
 // ==========================================================================
@@ -3112,6 +3144,8 @@ function applyProfileToUI(profile) {
     const headerGreeting = document.getElementById('headerGreetingNama');
     if (headerGreeting) headerGreeting.textContent = profile.namaLengkap || 'Aditya Pratama';
 
+    const mobileBrand = document.getElementById('mobileBrandTitle');
+    if (mobileBrand) mobileBrand.textContent = profile.vault || 'Adit Financial';
     const sidebarBrand = document.getElementById('sidebarBrandTitle');
     if (sidebarBrand) sidebarBrand.textContent = profile.vault || 'Adit Financial';
 
