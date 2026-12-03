@@ -68,6 +68,8 @@ function switchTab(tabId) {
             if (typeof renderFullChart === 'function') renderFullChart();
             if (typeof renderTrendChart === 'function') renderTrendChart();
         });
+    } else if (tabId === 'profil') {
+        if (typeof renderSecurityLogs === 'function') renderSecurityLogs();
     }
 
     closeMobileSidebar();
@@ -95,13 +97,33 @@ function renderFullChart() {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    const walletKeys = ['CASH', 'DANA', 'BNI', 'GOPAY', 'LEMARI'];
+    const defaultPriority = ['CASH', 'DANA', 'BNI', 'GOPAY'];
+    const walletKeys = Object.keys(allSaldoData).sort((a, b) => {
+        const idxA = defaultPriority.indexOf(a);
+        const idxB = defaultPriority.indexOf(b);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return a.localeCompare(b);
+    });
     const colorsMap = {
         'CASH': '#10b981',
         'DANA': '#0ea5e9',
         'BNI': '#f97316',
-        'GOPAY': '#6366f1',
-        'LEMARI': '#a855f7'
+        'GOPAY': '#6366f1'
+    };
+    const colorNameMap = {
+        'emerald': '#10b981',
+        'blue': '#0ea5e9',
+        'orange': '#f97316',
+        'violet': '#6366f1',
+        'purple': '#a855f7',
+        'amber': '#f59e0b',
+        'rose': '#f43f5e',
+        'cyan': '#06b6d4',
+        'pink': '#ec4899',
+        'indigo': '#6366f1',
+        'teal': '#14b8a6'
     };
 
     let labels = [];
@@ -109,11 +131,12 @@ function renderFullChart() {
     let bgColors = [];
 
     walletKeys.forEach(k => {
-        const val = (allSaldoData[k] && allSaldoData[k].saldo > 0) ? Number(allSaldoData[k].saldo) : 0;
+        const w = allSaldoData[k];
+        const val = (w && w.saldo > 0) ? Number(w.saldo) : 0;
         if (val > 0) {
-            labels.push(AKUN_SALDO[k] || k);
+            labels.push(w.nama || AKUN_SALDO[k] || k);
             dataPoints.push(val);
-            bgColors.push(colorsMap[k] || '#06b6d4');
+            bgColors.push(colorsMap[k] || colorNameMap[w.color] || '#06b6d4');
         }
     });
 
@@ -157,7 +180,7 @@ function renderFullChart() {
                     },
                     tooltip: {
                         callbacks: {
-                            label: function(context) {
+                            label: function (context) {
                                 const val = context.raw || 0;
                                 return ` ${context.label}: ${formatRupiah(val)}`;
                             }
@@ -192,17 +215,17 @@ const db = app.database();
 const auth = app.auth();
 
 const TRANSAKSI_PATH = 'keuangan/transaksi';
-const SALDO_PATH = 'keuangan/saldo'; 
+const SALDO_PATH = 'keuangan/saldo';
 const TARGET_PATH = 'keuangan/targets';
 const SETTINGS_PATH = 'keuangan/settings';
 
 const transaksiRef = db.ref(TRANSAKSI_PATH);
-const saldoRef = db.ref(SALDO_PATH); 
+const saldoRef = db.ref(SALDO_PATH);
 const targetRef = db.ref(TARGET_PATH);
 const settingsRef = db.ref(SETTINGS_PATH);
 
-let allTransactionsData = {}; 
-let allSaldoData = {}; 
+let allTransactionsData = {};
+let allSaldoData = {};
 let allTargetsData = {};
 let keuanganChart = null;
 let currentChartMode = 'cashflow'; // 'cashflow' or 'category'
@@ -214,13 +237,11 @@ const DEFAULT_WALLETS = {
     'CASH': { nama: 'Cash (Tunai)', tipe: 'CASH', norek: 'DOMPET FISIK', color: 'emerald', icon: 'fa-money-bill-wave' },
     'DANA': { nama: 'E-Wallet DANA', tipe: 'EWALLET', norek: '0851-****-1609', color: 'blue', icon: 'fa-mobile-screen' },
     'BNI': { nama: 'Bank BNI', tipe: 'BANK', norek: 'BANK UTAMA', color: 'orange', icon: 'fa-building-columns' },
-    'GOPAY': { nama: 'E-Wallet GOPAY', tipe: 'EWALLET', norek: 'E-WALLET', color: 'violet', icon: 'fa-motorcycle' },
-    'LEMARI': { nama: 'Di Lemari', tipe: 'SIMPANAN', norek: 'BRANKAS SIMPANAN', color: 'purple', icon: 'fa-box-archive' }
+    'GOPAY': { nama: 'E-Wallet GOPAY', tipe: 'EWALLET', norek: 'E-WALLET', color: 'violet', icon: 'fa-motorcycle' }
 };
 
 let AKUN_SALDO = {
     'CASH': 'Cash (Tunai)',
-    'LEMARI': 'Di Lemari',
     'BNI': 'Bank BNI',
     'DANA': 'E-Wallet DANA',
     'GOPAY': 'E-Wallet GOPAY'
@@ -303,7 +324,7 @@ function sha256Sync(ascii) {
                     + w[i - 7]
                     + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
                 ) | 0
-            );
+                );
             const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
                 + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
             hash = [(temp1 + temp2) | 0].concat(hash);
@@ -342,7 +363,7 @@ async function sha256(message) {
 function checkAuthSession() {
     const isAuth = sessionStorage.getItem("ditfur_auth");
     const overlay = document.getElementById("authOverlay");
-    
+
     if (isAuth === "true") {
         overlay.classList.add("opacity-0", "pointer-events-none");
         overlay.style.display = "none";
@@ -639,12 +660,12 @@ function startSessionCountdownMonitor() {
 // Saat 00:00: Sesi dikunci dan meminta Kode Rahasia terlebih dahulu
 function handleSessionTimeout() {
     sessionStorage.removeItem("ditfur_auth");
-    
+
     // Tampilkan Modal Kode Rahasia Pemulihan
     const secretModal = document.getElementById("modalSecretCode");
     secretModal.classList.remove("hidden");
     secretModal.classList.add("flex");
-    
+
     document.getElementById("secretCodeInput").value = '';
     setTimeout(() => document.getElementById("secretCodeInput")?.focus(), 40);
 
@@ -690,9 +711,11 @@ async function handleSecretCodeSubmit(e) {
             color: '#f8fafc',
             confirmButtonColor: '#10b981'
         });
+        if (typeof recordSecurityLog === 'function') recordSecurityLog('Sesi dibuka via Kode Rahasia', 'success');
     } else {
         // Kode Rahasia Salah
         input.value = '';
+        if (typeof recordSecurityLog === 'function') recordSecurityLog('Percobaan Kode Rahasia gagal', 'warning');
         Swal.fire({
             icon: 'error',
             title: 'Kode Rahasia Salah!',
@@ -713,7 +736,7 @@ function lemparKePinModal() {
     const authOverlay = document.getElementById("authOverlay");
     authOverlay.style.display = "flex";
     setTimeout(() => authOverlay.classList.remove("opacity-0", "pointer-events-none"), 10);
-    
+
     document.getElementById("authSubtitle").textContent = "Masukkan PIN Akses Anda (Maksimal 10 Karakter)";
     document.getElementById("authPinInput").value = '';
     setTimeout(() => document.getElementById("authPinInput")?.focus(), 40);
@@ -729,7 +752,7 @@ function bukaModalSecretCodeDariPin() {
     const secretModal = document.getElementById("modalSecretCode");
     secretModal.classList.remove("hidden");
     secretModal.classList.add("flex");
-    
+
     document.getElementById("secretCodeInput").value = '';
     setTimeout(() => document.getElementById("secretCodeInput")?.focus(), 40);
 }
@@ -827,7 +850,7 @@ async function handleGantiPin(e) {
         if (typeof settingsRef !== 'undefined' && settingsRef) {
             await settingsRef.child("pin_hash").set(newHash);
         }
-    } catch(err) {
+    } catch (err) {
         console.warn("Gagal sync pin hash ke Firebase:", err);
     }
 
@@ -988,8 +1011,8 @@ function parseSingleQuickLine(line) {
     let rawText = line;
 
     // Check Mutasi keyword
-    const isMutasi = /\b(mutasi|pindah saldo|tarik tunai|setor tunai)\b/i.test(rawText) || 
-                     (/\b(tf|transfer)\b/i.test(rawText) && /\bke\b/i.test(rawText));
+    const isMutasi = /\b(mutasi|pindah saldo|tarik tunai|setor tunai)\b/i.test(rawText) ||
+        (/\b(tf|transfer)\b/i.test(rawText) && /\bke\b/i.test(rawText));
 
     if (isMutasi) {
         jenis = 'MUTASI';
@@ -1015,6 +1038,13 @@ function parseSingleQuickLine(line) {
     let subMetode = 'CASH';
     let akunTujuan = 'DANA';
 
+    // Helper to match dynamic custom wallets from allSaldoData
+    const dynamicWallets = Object.keys(allSaldoData).map(k => ({
+        key: k,
+        namaLower: (allSaldoData[k]?.nama || k).toLowerCase(),
+        keyLower: k.toLowerCase()
+    }));
+
     if (jenis === 'MUTASI') {
         let sourceFound = 'BNI';
         let targetFound = 'DANA';
@@ -1023,13 +1053,19 @@ function parseSingleQuickLine(line) {
         else if (/\bcash|tunai\b/.test(lower)) sourceFound = 'CASH';
         else if (/\bdana\b/.test(lower)) sourceFound = 'DANA';
         else if (/\bgopay\b/.test(lower)) sourceFound = 'GOPAY';
-        else if (/\blemari\b/.test(lower)) sourceFound = 'LEMARI';
+        else {
+            const matched = dynamicWallets.find(w => lower.includes(w.namaLower) || lower.includes(w.keyLower));
+            if (matched) sourceFound = matched.key;
+        }
 
         if (/\bke dana\b|\bdana\b/.test(lower) && sourceFound !== 'DANA') targetFound = 'DANA';
         else if (/\bke cash\b|\bke tunai\b|\bcash\b/.test(lower) && sourceFound !== 'CASH') targetFound = 'CASH';
         else if (/\bke bni\b|\bbni\b/.test(lower) && sourceFound !== 'BNI') targetFound = 'BNI';
         else if (/\bke gopay\b|\bgopay\b/.test(lower) && sourceFound !== 'GOPAY') targetFound = 'GOPAY';
-        else if (/\bke lemari\b|\blemari\b/.test(lower) && sourceFound !== 'LEMARI') targetFound = 'LEMARI';
+        else {
+            const matchedTarget = dynamicWallets.find(w => w.key !== sourceFound && (lower.includes(`ke ${w.namaLower}`) || lower.includes(w.namaLower) || lower.includes(w.keyLower)));
+            if (matchedTarget) targetFound = matchedTarget.key;
+        }
 
         subMetode = sourceFound;
         akunTujuan = targetFound;
@@ -1044,9 +1080,12 @@ function parseSingleQuickLine(line) {
         } else if (/\b(gopay)\b/.test(lower)) {
             subMetode = 'GOPAY';
             metode = 'TF';
-        } else if (/\b(lemari)\b/.test(lower)) {
-            subMetode = 'LEMARI';
-            metode = 'CASH';
+        } else {
+            const matched = dynamicWallets.find(w => w.key !== 'CASH' && (lower.includes(w.namaLower) || lower.includes(w.keyLower)));
+            if (matched) {
+                subMetode = matched.key;
+                metode = 'TF';
+            }
         }
 
         if (/\bqris\b/.test(lower)) {
@@ -1100,7 +1139,7 @@ function parseSingleQuickLine(line) {
     let nameWords = words.filter((w, idx) => {
         if (idx === nominalIndex) return false;
         const wLower = w.toLowerCase().replace(/^rp\.?/, '');
-        if (['cash', 'tunai', 'tf', 'transfer', 'mutasi', 'ke', 'dari', 'qris', 'bni', 'dana', 'gopay', 'lemari', 'masuk', 'pemasukan', 'keluar', 'pengeluaran'].includes(wLower)) return false;
+        if (['cash', 'tunai', 'tf', 'transfer', 'mutasi', 'ke', 'dari', 'qris', 'bni', 'dana', 'gopay', 'masuk', 'pemasukan', 'keluar', 'pengeluaran'].includes(wLower)) return false;
         return true;
     });
 
@@ -1153,8 +1192,8 @@ function handleQuickInput() {
 
     previewListElem.innerHTML = '';
     currentParsedList.forEach((item) => {
-        let badgeColor = item.jenis === 'PEMASUKAN' ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : 
-                        (item.jenis === 'PENGELUARAN' ? 'text-rose-400 bg-rose-500/10 border-rose-500/30' : 'text-amber-400 bg-amber-500/10 border-amber-500/30');
+        let badgeColor = item.jenis === 'PEMASUKAN' ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' :
+            (item.jenis === 'PENGELUARAN' ? 'text-rose-400 bg-rose-500/10 border-rose-500/30' : 'text-amber-400 bg-amber-500/10 border-amber-500/30');
         let iconName = item.jenis === 'PEMASUKAN' ? 'fa-arrow-down' : (item.jenis === 'PENGELUARAN' ? 'fa-arrow-up' : 'fa-right-left');
         let nominalColor = item.jenis === 'PEMASUKAN' ? 'text-emerald-400' : (item.jenis === 'PENGELUARAN' ? 'text-rose-400' : 'text-amber-400');
         let descAccount = item.jenis === 'MUTASI' ? `${item.subMetode} ➔ ${item.akunTujuan}` : (item.metode !== 'CASH' ? `${item.metode} (${item.subMetode})` : 'CASH');
@@ -1223,7 +1262,7 @@ async function submitQuickInput() {
     try {
         for (const item of validItems) {
             const now = firebase.database.ServerValue.TIMESTAMP;
-            
+
             if (item.jenis === 'MUTASI') {
                 if (item.subMetode === item.akunTujuan) {
                     showToast(`Mutasi gagal: Akun asal & tujuan sama (${item.subMetode})`, "error");
@@ -1245,6 +1284,9 @@ async function submitQuickInput() {
                     lastUpdated: now
                 };
                 await transaksiRef.push(data);
+                if (typeof recordSecurityLog === 'function') {
+                    recordSecurityLog(`Quick Transfer: ${AKUN_SALDO[item.subMetode] || item.subMetode} ➔ ${AKUN_SALDO[item.akunTujuan] || item.akunTujuan} (${formatRupiah(item.nominal)})`, 'info');
+                }
             } else {
                 let akunKey = item.metode === 'CASH' ? 'CASH' : item.subMetode;
                 if (!akunKey || (akunKey === 'CASH' && item.metode !== 'CASH')) akunKey = 'BNI';
@@ -1264,6 +1306,10 @@ async function submitQuickInput() {
                     lastUpdated: now
                 };
                 await transaksiRef.push(data);
+                if (typeof recordSecurityLog === 'function') {
+                    const labelJenis = item.jenis === 'PEMASUKAN' ? 'Pemasukan' : 'Pengeluaran';
+                    recordSecurityLog(`Quick ${labelJenis} (${AKUN_SALDO[akunKey] || akunKey}): ${item.nama} (${formatRupiah(item.nominal)})`, item.jenis === 'PEMASUKAN' ? 'success' : 'warning');
+                }
             }
         }
 
@@ -1352,9 +1398,23 @@ function setJenis(value, context) {
     }
 }
 
+function toggleSubMetode(metodeValue) {
+    const container = document.getElementById('subMetodeContainer');
+    if (!container) return;
+    const metodeEl = document.getElementById('metode');
+    const metode = metodeValue || (metodeEl ? metodeEl.value : 'CASH');
+    if (metode === 'TF' || metode === 'QRIS') {
+        container.classList.remove('hidden');
+    } else {
+        container.classList.add('hidden');
+    }
+}
+
 function toggleEditSubMetode(metodeValue) {
     const container = document.getElementById('editSubMetodeContainer');
-    const metode = metodeValue || document.getElementById('editMetode').value;
+    if (!container) return;
+    const metodeEl = document.getElementById('editMetode');
+    const metode = metodeValue || (metodeEl ? metodeEl.value : 'CASH');
     if (metode === 'TF' || metode === 'QRIS') {
         container.classList.remove('hidden');
     } else {
@@ -1533,6 +1593,13 @@ function listenForSaldo() {
 }
 
 function initializeSaldoAccounts() {
+    // Auto-cleanup deprecated LEMARI wallet if balance is 0
+    if (allSaldoData['LEMARI'] && Number(allSaldoData['LEMARI'].saldo || 0) === 0) {
+        saldoRef.child('LEMARI').remove().catch(console.error);
+        delete allSaldoData['LEMARI'];
+    }
+    if (AKUN_SALDO['LEMARI']) delete AKUN_SALDO['LEMARI'];
+
     let updates = {};
     for (const key in DEFAULT_WALLETS) {
         if (!allSaldoData[key]) {
@@ -1554,7 +1621,7 @@ function initializeSaldoAccounts() {
     if (Object.keys(updates).length > 0) {
         saldoRef.update(updates).catch(console.error);
     }
-    
+
     // Sync AKUN_SALDO lookup dictionary
     for (const k in allSaldoData) {
         AKUN_SALDO[k] = allSaldoData[k].nama || k;
@@ -1563,19 +1630,23 @@ function initializeSaldoAccounts() {
 
 function updateSaldo(akunKey, nominal, operation) {
     return new Promise((resolve, reject) => {
-        if (!nominal || isNaN(nominal) || nominal <= 0) {
-            return reject(new Error("Nominal tidak valid."));
+        const amount = Number(nominal);
+        if (!akunKey || typeof akunKey !== 'string') {
+            return resolve(0);
         }
-        
+        if (!amount || isNaN(amount) || amount <= 0) {
+            return resolve(0);
+        }
+
         const currentRef = saldoRef.child(akunKey).child('saldo');
         currentRef.transaction((currentSaldo) => {
-            if (currentSaldo === null) currentSaldo = 0;
+            const base = Number(currentSaldo) || 0;
             if (operation === 'add') {
-                return currentSaldo + nominal;
+                return base + amount;
             } else if (operation === 'subtract') {
-                return currentSaldo - nominal;
+                return base - amount;
             }
-            return currentSaldo;
+            return base;
         }, (error, committed, snapshot) => {
             if (error) {
                 console.error(`Gagal update saldo ${akunKey}:`, error);
@@ -1660,7 +1731,6 @@ function getWalletThemeClasses(colorKey) {
 
 function getWalletIcon(tipe, key) {
     if (key === 'CASH') return 'fa-money-bill-wave';
-    if (key === 'LEMARI') return 'fa-box-archive';
     if (key === 'BNI') return 'fa-building-columns';
     if (key === 'DANA') return 'fa-mobile-screen';
     if (key === 'GOPAY') return 'fa-motorcycle';
@@ -1672,17 +1742,9 @@ function getWalletIcon(tipe, key) {
     return 'fa-wallet';
 }
 
-function renderSaldoTable() {
-    // 1. Sync lookup dict
-    for (const k in allSaldoData) {
-        AKUN_SALDO[k] = allSaldoData[k].nama || k;
-    }
-
-    const walletKeys = Object.keys(allSaldoData);
-    
-    // Sort keys: Default standard keys first, then custom keys
-    const defaultPriority = ['CASH', 'DANA', 'BNI', 'GOPAY', 'LEMARI'];
-    walletKeys.sort((a, b) => {
+function getSortedWalletKeys() {
+    const defaultPriority = ['CASH', 'DANA', 'BNI', 'GOPAY'];
+    return Object.keys(allSaldoData).sort((a, b) => {
         const idxA = defaultPriority.indexOf(a);
         const idxB = defaultPriority.indexOf(b);
         if (idxA !== -1 && idxB !== -1) return idxA - idxB;
@@ -1690,6 +1752,24 @@ function renderSaldoTable() {
         if (idxB !== -1) return 1;
         return a.localeCompare(b);
     });
+}
+
+function buildWalletOptionsHtml(selectedKey) {
+    const keys = getSortedWalletKeys();
+    return keys.map(k => {
+        const nama = (allSaldoData[k] && allSaldoData[k].nama) || AKUN_SALDO[k] || k;
+        const sel = (k === selectedKey) ? ' selected' : '';
+        return `<option value="${k}"${sel}>${nama}</option>`;
+    }).join('');
+}
+
+function renderSaldoTable() {
+    // 1. Sync lookup dict
+    for (const k in allSaldoData) {
+        AKUN_SALDO[k] = allSaldoData[k].nama || k;
+    }
+
+    const walletKeys = getSortedWalletKeys();
 
     // 2. Generate Dynamic VIP Cards HTML for Dashboard & Dompet
     const dashContainer = document.getElementById('dashboardWalletsGrid');
@@ -1840,12 +1920,12 @@ function renderSaldoTable() {
 
 // SYNC ALL TRANSACTION AND TRANSFER DROPDOWNS DYNAMICALLY
 function updateAllWalletDropdowns() {
-    const walletKeys = Object.keys(allSaldoData);
+    const walletKeys = getSortedWalletKeys();
     if (walletKeys.length === 0) return;
 
     const dropdownIds = [
         'mutasiSumber', 'mutasiTujuan', 'editMutasiSumber', 'editMutasiTujuan',
-        'subMetode', 'editSubMetode', 'targetAkun',
+        'subMetode', 'editSubMetode', 'targetAkun', 'aturSaldoAkun',
         'presetAkun', 'recurringAkun', 'kasbonAkun'
     ];
 
@@ -2087,7 +2167,7 @@ function handleManualEditSaldo(akunKey) {
     const wallet = allSaldoData[akunKey] || {};
     const nama = wallet.nama || AKUN_SALDO[akunKey] || akunKey;
     const currentSaldo = (wallet && !isNaN(wallet.saldo)) ? Number(wallet.saldo) : 0;
-    
+
     Swal.fire({
         title: `Set Saldo: ${nama}`,
         html: `
@@ -2164,14 +2244,14 @@ async function handleSimpanTarget(e) {
     const nama = document.getElementById('targetNama').value.trim();
     const kategori = document.getElementById('targetKategori')?.value || 'Tabungan';
     const akun = document.getElementById('targetAkun').value;
-    
+
     // Parse angka murni tanpa titik
     const targetNominalStr = document.getElementById('targetNominal').value.toString().replace(/[^0-9]/g, '');
     const targetNominal = parseFloat(targetNominalStr);
-    
+
     const awalStr = (document.getElementById('targetAwal').value || '0').toString().replace(/[^0-9]/g, '');
     const terkumpulAwal = parseFloat(awalStr) || 0;
-    
+
     const tenggat = document.getElementById('targetTenggat').value || '';
 
     if (!nama) {
@@ -2200,7 +2280,7 @@ async function handleSimpanTarget(e) {
         await targetRef.push(targetData);
         tutupModalTarget();
         showToast(`🎯 Target "${nama}" berhasil dibuat!`, "success");
-    } catch(err) {
+    } catch (err) {
         console.error("Gagal menyimpan target:", err);
         showToast("Gagal menyimpan target: " + err.message, "error");
     }
@@ -2305,12 +2385,7 @@ function bukaModalNabungTarget(targetId) {
                 <div>
                     <label class="text-[11px] font-bold text-slate-300">Ambil dari Akun Kas:</label>
                     <select id="swalNabungAkun" class="w-full mt-1 py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-                        <option value="${target.akun || 'BNI'}" selected>Akun Target Utama (${target.akun || 'BNI'})</option>
-                        <option value="BNI">Bank BNI</option>
-                        <option value="CASH">Cash (Tunai)</option>
-                        <option value="DANA">E-Wallet DANA</option>
-                        <option value="GOPAY">E-Wallet GOPAY</option>
-                        <option value="LEMARI">Di Lemari</option>
+                        ${buildWalletOptionsHtml(target.akun || 'BNI')}
                     </select>
                 </div>
             </div>
@@ -2358,7 +2433,7 @@ function bukaModalNabungTarget(targetId) {
                 });
 
                 showToast(`✅ Berhasil menyetor ${formatRupiah(nominal)} ke target "${target.nama}"!`, "success");
-            } catch(err) {
+            } catch (err) {
                 console.error("Gagal setor tabungan target:", err);
                 showToast("Gagal setor tabungan: " + err.message, "error");
             }
@@ -2394,12 +2469,7 @@ function bukaModalTarikTarget(targetId) {
                 <div>
                     <label class="text-[11px] font-bold text-slate-300">Transfer ke Akun Kas:</label>
                     <select id="swalTarikAkun" class="w-full mt-1 py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-                        <option value="${target.akun || 'BNI'}" selected>Akun Target Utama (${target.akun || 'BNI'})</option>
-                        <option value="BNI">Bank BNI</option>
-                        <option value="CASH">Cash (Tunai)</option>
-                        <option value="DANA">E-Wallet DANA</option>
-                        <option value="GOPAY">E-Wallet GOPAY</option>
-                        <option value="LEMARI">Di Lemari</option>
+                        ${buildWalletOptionsHtml(target.akun || 'BNI')}
                     </select>
                 </div>
             </div>
@@ -2451,7 +2521,7 @@ function bukaModalTarikTarget(targetId) {
                 });
 
                 showToast(`✅ Berhasil menarik ${formatRupiah(nominal)} kembali ke akun ${akun}!`, "success");
-            } catch(err) {
+            } catch (err) {
                 console.error("Gagal menarik tabungan target:", err);
                 showToast("Gagal menarik tabungan: " + err.message, "error");
             }
@@ -2479,7 +2549,7 @@ function deleteTarget(targetId) {
             try {
                 await targetRef.child(targetId).remove();
                 showToast(`Target "${target.nama}" berhasil dihapus.`, "success");
-            } catch(err) {
+            } catch (err) {
                 console.error("Gagal menghapus target:", err);
                 showToast("Gagal menghapus: " + err.message, "error");
             }
@@ -2491,11 +2561,12 @@ function deleteTarget(targetId) {
 // 10. CRUD MANUAL TRANSAKSI
 // ==========================================================================
 
-document.getElementById('transaksiForm').addEventListener('submit', async function(e) {
+document.getElementById('transaksiForm').addEventListener('submit', async function (e) {
     e.preventDefault();
 
     const jenis = document.getElementById('jenis').value;
-    const nominal = parseFloat(document.getElementById('nominal').value);
+    const rawMasked = (document.getElementById('nominalMasked')?.value || '').replace(/[^0-9]/g, '');
+    const nominal = parseFloat(document.getElementById('nominal').value) || parseFloat(rawMasked) || 0;
     const tanggal = document.getElementById('tanggal').value;
     const nama = document.getElementById('nama').value.trim();
     const kategori = document.getElementById('kategori')?.value || 'Umum';
@@ -2534,10 +2605,13 @@ document.getElementById('transaksiForm').addEventListener('submit', async functi
             };
 
             await transaksiRef.push(data);
+            if (typeof recordSecurityLog === 'function') {
+                recordSecurityLog(`Tambah Transfer: ${AKUN_SALDO[sumber] || sumber} ➔ ${AKUN_SALDO[tujuan] || tujuan} (${formatRupiah(nominal)})${nama ? ' - ' + nama : ''}`, 'info');
+            }
             showToast("Transfer kas / Mutasi berhasil dicatat!", "success");
         } else {
             const metode = document.getElementById('metode').value;
-            const subMetode = document.getElementById('subMetode').value;
+            const subMetode = document.getElementById('subMetode')?.value || 'CASH';
             let akunKey = (metode === 'CASH') ? 'CASH' : subMetode;
 
             const operation = (jenis === 'PEMASUKAN') ? 'add' : 'subtract';
@@ -2559,6 +2633,10 @@ document.getElementById('transaksiForm').addEventListener('submit', async functi
             }
 
             await transaksiRef.push(data);
+            if (typeof recordSecurityLog === 'function') {
+                const labelJenis = jenis === 'PEMASUKAN' ? 'Pemasukan' : 'Pengeluaran';
+                recordSecurityLog(`Tambah ${labelJenis} (${AKUN_SALDO[akunKey] || akunKey}): ${nama || '-'} (${formatRupiah(nominal)})`, jenis === 'PEMASUKAN' ? 'success' : 'warning');
+            }
             showToast(`Transaksi ${jenis.toLowerCase()} berhasil disimpan!`, "success");
         }
 
@@ -2566,6 +2644,7 @@ document.getElementById('transaksiForm').addEventListener('submit', async functi
         if (typeof clearStrukPhoto === 'function') clearStrukPhoto();
         setRupiahMaskValue('nominalMasked', 'nominal', '');
         setJenis('PEMASUKAN', 'form');
+        toggleSubMetode('CASH');
         document.getElementById('tanggal').value = getTodayDateString();
     } catch (err) {
         console.error("Gagal simpan transaksi manual:", err);
@@ -2574,54 +2653,71 @@ document.getElementById('transaksiForm').addEventListener('submit', async functi
 });
 
 // Edit Modal Form Submission
-document.getElementById('editForm').addEventListener('submit', async function(e) {
+document.getElementById('editForm').addEventListener('submit', async function (e) {
     e.preventDefault();
 
     const id = document.getElementById('editId').value;
     const oldTransaction = allTransactionsData[id];
-    if (!oldTransaction) return;
+    if (!oldTransaction) {
+        showToast("Data transaksi tidak ditemukan!", "error");
+        return;
+    }
 
     const newJenis = document.getElementById('editJenis').value;
     const newTanggal = document.getElementById('editTanggal').value;
     const newKategori = document.getElementById('editKategori')?.value || (oldTransaction.kategori || 'Umum');
     const newNama = document.getElementById('editNama').value.trim();
-    const newNominal = parseFloat(document.getElementById('editNominal').value);
+    const rawEditMasked = (document.getElementById('editNominalMasked')?.value || '').replace(/[^0-9]/g, '');
+    const newNominal = parseFloat(document.getElementById('editNominal').value) || parseFloat(rawEditMasked) || 0;
 
     if (!newNominal || isNaN(newNominal) || newNominal <= 0) {
         showToast("Nominal transaksi harus lebih dari 0!", "warning");
         return;
     }
 
+    // Validasi input baru SEBELUM rollback saldo lama
+    let newMetode = 'CASH';
+    let newSubMetode = 'CASH';
+    let newAkunTujuan = null;
+
+    if (newJenis === 'MUTASI') {
+        newSubMetode = document.getElementById('editMutasiSumber').value;
+        newAkunTujuan = document.getElementById('editMutasiTujuan').value;
+        newMetode = 'TF';
+
+        if (!newSubMetode || !newAkunTujuan || newSubMetode === newAkunTujuan) {
+            showToast("Akun Sumber dan Tujuan tidak boleh sama!", "error");
+            return;
+        }
+    } else {
+        newMetode = document.getElementById('editMetode').value;
+        newSubMetode = (newMetode === 'CASH') ? 'CASH' : (document.getElementById('editSubMetode')?.value || 'CASH');
+    }
+
     try {
-        // 1. Rollback Saldo Lama
-        if (oldTransaction.jenis === 'MUTASI') {
-            await updateSaldo(oldTransaction.subMetode, oldTransaction.nominal, 'add');
-            await updateSaldo(oldTransaction.akunTujuan, oldTransaction.nominal, 'subtract');
-        } else {
-            const rollbackOp = (oldTransaction.jenis === 'PEMASUKAN') ? 'subtract' : 'add';
-            await updateSaldo(oldTransaction.subMetode, oldTransaction.nominal, rollbackOp);
+        // 1. Rollback Saldo Lama (hanya jika dompet masih ada)
+        const oldNominal = Number(oldTransaction.nominal) || 0;
+        const oldAkun = oldTransaction.subMetode || (oldTransaction.metode === 'CASH' ? 'CASH' : null);
+
+        if (oldNominal > 0) {
+            if (oldTransaction.jenis === 'MUTASI') {
+                if (oldAkun && allSaldoData[oldAkun]) {
+                    await updateSaldo(oldAkun, oldNominal, 'add');
+                }
+                if (oldTransaction.akunTujuan && allSaldoData[oldTransaction.akunTujuan]) {
+                    await updateSaldo(oldTransaction.akunTujuan, oldNominal, 'subtract');
+                }
+            } else if (oldAkun && allSaldoData[oldAkun]) {
+                const rollbackOp = (oldTransaction.jenis === 'PEMASUKAN') ? 'subtract' : 'add';
+                await updateSaldo(oldAkun, oldNominal, rollbackOp);
+            }
         }
 
         // 2. Terapkan Saldo Baru
-        let newMetode = 'CASH';
-        let newSubMetode = 'CASH';
-        let newAkunTujuan = null;
-
         if (newJenis === 'MUTASI') {
-            newSubMetode = document.getElementById('editMutasiSumber').value;
-            newAkunTujuan = document.getElementById('editMutasiTujuan').value;
-            newMetode = 'TF';
-
-            if (newSubMetode === newAkunTujuan) {
-                showToast("Akun Sumber dan Tujuan tidak boleh sama!", "error");
-                return;
-            }
-
             await updateSaldo(newSubMetode, newNominal, 'subtract');
             await updateSaldo(newAkunTujuan, newNominal, 'add');
         } else {
-            newMetode = document.getElementById('editMetode').value;
-            newSubMetode = (newMetode === 'CASH') ? 'CASH' : document.getElementById('editSubMetode').value;
             const newOp = (newJenis === 'PEMASUKAN') ? 'add' : 'subtract';
             await updateSaldo(newSubMetode, newNominal, newOp);
         }
@@ -2641,6 +2737,9 @@ document.getElementById('editForm').addEventListener('submit', async function(e)
         };
 
         await db.ref(`${TRANSAKSI_PATH}/${id}`).update(updateData);
+        if (typeof recordSecurityLog === 'function') {
+            recordSecurityLog(`Edit Transaksi (${newJenis}): ${newNama || '-'} (${formatRupiah(newNominal)})`, 'info');
+        }
         closeEditModal();
         showToast("Transaksi berhasil diperbarui!", "success");
     } catch (err) {
@@ -2650,22 +2749,28 @@ document.getElementById('editForm').addEventListener('submit', async function(e)
 });
 
 function populateEditForm(id, data) {
+    if (!data) return;
+    updateAllWalletDropdowns();
+
     document.getElementById('editId').value = id;
-    document.getElementById('editTanggal').value = data.tanggal;
-    document.getElementById('editNama').value = data.nama;
+    document.getElementById('editTanggal').value = data.tanggal || getTodayDateString();
+    document.getElementById('editNama').value = data.nama || '';
     const editKatEl = document.getElementById('editKategori'); if (editKatEl) editKatEl.value = data.kategori || 'Umum';
     setRupiahMaskValue('editNominalMasked', 'editNominal', data.nominal);
 
     setJenis(data.jenis || 'PEMASUKAN', 'edit');
 
     if (data.jenis === 'MUTASI') {
-        document.getElementById('editMutasiSumber').value = data.subMetode || 'BNI';
-        document.getElementById('editMutasiTujuan').value = data.akunTujuan || 'DANA';
+        const srcEl = document.getElementById('editMutasiSumber');
+        const dstEl = document.getElementById('editMutasiTujuan');
+        if (srcEl && data.subMetode && allSaldoData[data.subMetode]) srcEl.value = data.subMetode;
+        if (dstEl && data.akunTujuan && allSaldoData[data.akunTujuan]) dstEl.value = data.akunTujuan;
     } else {
         document.getElementById('editMetode').value = data.metode || 'CASH';
         toggleEditSubMetode(data.metode || 'CASH');
-        if (data.subMetode && data.metode !== 'CASH') {
-            document.getElementById('editSubMetode').value = data.subMetode;
+        const subEl = document.getElementById('editSubMetode');
+        if (subEl && data.subMetode && data.metode !== 'CASH' && allSaldoData[data.subMetode]) {
+            subEl.value = data.subMetode;
         }
     }
 
@@ -2698,17 +2803,29 @@ function deleteTransaction(id) {
     }).then(async (result) => {
         if (result.isConfirmed) {
             try {
-                if (transaction.jenis === 'MUTASI') {
-                    await updateSaldo(transaction.subMetode, transaction.nominal, 'add');
-                    await updateSaldo(transaction.akunTujuan, transaction.nominal, 'subtract');
-                } else {
-                    const rollbackOp = (transaction.jenis === 'PEMASUKAN') ? 'subtract' : 'add';
-                    await updateSaldo(transaction.subMetode, transaction.nominal, rollbackOp);
+                const nominal = Number(transaction.nominal) || 0;
+                const oldAkun = transaction.subMetode || (transaction.metode === 'CASH' ? 'CASH' : null);
+
+                if (nominal > 0) {
+                    if (transaction.jenis === 'MUTASI') {
+                        if (oldAkun && allSaldoData[oldAkun]) {
+                            await updateSaldo(oldAkun, nominal, 'add');
+                        }
+                        if (transaction.akunTujuan && allSaldoData[transaction.akunTujuan]) {
+                            await updateSaldo(transaction.akunTujuan, nominal, 'subtract');
+                        }
+                    } else if (oldAkun && allSaldoData[oldAkun]) {
+                        const rollbackOp = (transaction.jenis === 'PEMASUKAN') ? 'subtract' : 'add';
+                        await updateSaldo(oldAkun, nominal, rollbackOp);
+                    }
                 }
 
                 await db.ref(`${TRANSAKSI_PATH}/${id}`).remove();
+                if (typeof recordSecurityLog === 'function') {
+                    recordSecurityLog(`Hapus Transaksi (${transaction.jenis}): ${transaction.nama || '-'} (${formatRupiah(nominal)})`, 'danger');
+                }
                 showToast("Transaksi berhasil dihapus & saldo dikembalikan.", "success");
-            } catch(err) {
+            } catch (err) {
                 console.error("Gagal menghapus transaksi:", err);
                 showToast("Gagal menghapus: " + err.message, "error");
             }
@@ -2770,7 +2887,7 @@ function renderRecentTransactions(allData) {
     const html = list.map(item => {
         const isIncome = item.jenis === 'PEMASUKAN';
         const isMutasi = item.jenis === 'MUTASI';
-        
+
         const icon = isIncome ? 'fa-arrow-down text-emerald-400' : (isMutasi ? 'fa-right-left text-amber-400' : 'fa-arrow-up text-rose-400');
         const iconBg = isIncome ? 'bg-emerald-500/10 border-emerald-500/30' : (isMutasi ? 'bg-amber-500/10 border-amber-500/30' : 'bg-rose-500/10 border-rose-500/30');
         const prefix = isIncome ? '+ ' : (isMutasi ? '⇄ ' : '- ');
@@ -2815,9 +2932,9 @@ function renderDashboardAndTable(allData) {
 
     const filterJenisEl = document.getElementById('filterJenis');
     const filterJenis = filterJenisEl ? filterJenisEl.value : 'ALL';
-    
+
     const searchInput = document.getElementById('searchInput');
-    const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : ''; 
+    const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
     let totalPemasukan = 0;
     let totalPengeluaran = 0;
@@ -2829,7 +2946,7 @@ function renderDashboardAndTable(allData) {
         const transactionDate = transaction.tanggal || '';
 
         const isMatchPeriode = matchesPeriodFilter(transactionDate, periodState, datesCache);
-        
+
         let isMatchJenis = true;
         if (filterJenis !== 'ALL') {
             isMatchJenis = (transaction.jenis === filterJenis);
@@ -2844,7 +2961,7 @@ function renderDashboardAndTable(allData) {
                 isMatchSearch = false;
             }
         }
-        
+
         if (isMatchPeriode && isMatchJenis && isMatchSearch) {
             filteredTransactions[id] = transaction;
 
@@ -2864,7 +2981,7 @@ function renderDashboardAndTable(allData) {
 
     const elPengeluaran = document.getElementById('totalPengeluaran');
     if (elPengeluaran) elPengeluaran.textContent = '- ' + formatRupiah(totalPengeluaran);
-    
+
     // Saving Rate / Sisa Info
     const savingRateEl = document.getElementById('savingRateInfo');
     if (savingRateEl) {
@@ -2896,8 +3013,8 @@ function renderDashboardAndTable(allData) {
         const dateA = filteredTransactions[a].tanggal || '';
         const dateB = filteredTransactions[b].tanggal || '';
         if (dateA !== dateB) return dateB.localeCompare(dateA);
-        return (filteredTransactions[b].lastUpdated || filteredTransactions[b].timestamp || 0) - 
-               (filteredTransactions[a].lastUpdated || filteredTransactions[a].timestamp || 0);
+        return (filteredTransactions[b].lastUpdated || filteredTransactions[b].timestamp || 0) -
+            (filteredTransactions[a].lastUpdated || filteredTransactions[a].timestamp || 0);
     });
 
     // Update Summary Counters (Dashboard + Riwayat Transaksi Summary Bar)
@@ -2978,6 +3095,7 @@ function renderDashboardAndTable(allData) {
                 <td class="py-3 px-4 whitespace-nowrap">
                     <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700/80"><i class="fa-solid fa-receipt text-slate-500 mr-1"></i>${metodeDesc}</span>
                 </td>
+                <td class="py-3 px-4 font-semibold text-white min-w-[140px]">${transaction.nama || '-'}</td>
                 <td class="py-3 px-4 font-semibold text-white min-w-[140px]">
                     <div class="flex items-center gap-2">
                         <span>${transaction.nama || '-'}</span>
@@ -3102,7 +3220,7 @@ function updateChart(totalPengeluaran, totalPemasukan, categoryExpenses) {
                     },
                     tooltip: {
                         callbacks: {
-                            label: function(context) {
+                            label: function (context) {
                                 const val = context.raw || 0;
                                 return ` ${context.label}: ${formatRupiah(val)}`;
                             }
@@ -3212,7 +3330,7 @@ window.addEventListener('DOMContentLoaded', () => {
     auth.signInAnonymously()
         .then(() => {
             console.log("✅ Firebase Anonymous Auth Active");
-            
+
             // Sync PIN hash dari Firebase jika ada
             settingsRef.child("pin_hash").once('value').then(snap => {
                 const val = snap.val();
@@ -3250,7 +3368,7 @@ function loadProfileData() {
     if (savedLocal) {
         try {
             profile = { ...DEFAULT_PROFILE, ...JSON.parse(savedLocal) };
-        } catch(e) {}
+        } catch (e) { }
     }
 
     applyProfileToUI(profile);
@@ -3267,7 +3385,7 @@ function loadProfileData() {
                 }
             }).catch(console.warn);
         }
-    } catch(err) {
+    } catch (err) {
         console.warn("Sync Firebase profile:", err);
     }
 }
@@ -3364,16 +3482,16 @@ function handleProfilePhotoUpload(e) {
     }
 
     const reader = new FileReader();
-    reader.onload = function(evt) {
+    reader.onload = function (evt) {
         const base64 = evt.target.result;
-        
+
         // Save to LocalStorage
         localStorage.setItem('ditfur_profile_photo', base64);
-        
+
         let profile = DEFAULT_PROFILE;
         try {
             profile = { ...DEFAULT_PROFILE, ...(JSON.parse(localStorage.getItem('ditfur_profile_data') || '{}')) };
-        } catch(err) {}
+        } catch (err) { }
         profile.photo = base64;
         localStorage.setItem('ditfur_profile_data', JSON.stringify(profile));
 
@@ -3382,7 +3500,7 @@ function handleProfilePhotoUpload(e) {
             if (typeof settingsRef !== 'undefined' && settingsRef) {
                 settingsRef.child('profile/photo').set(base64);
             }
-        } catch(err) {
+        } catch (err) {
             console.warn("Gagal simpan foto ke Firebase:", err);
         }
 
@@ -3397,7 +3515,7 @@ function handleHapusFotoProfil() {
     let profile = DEFAULT_PROFILE;
     try {
         profile = { ...DEFAULT_PROFILE, ...(JSON.parse(localStorage.getItem('ditfur_profile_data') || '{}')) };
-    } catch(err) {}
+    } catch (err) { }
     profile.photo = '';
     localStorage.setItem('ditfur_profile_data', JSON.stringify(profile));
 
@@ -3405,7 +3523,7 @@ function handleHapusFotoProfil() {
         if (typeof settingsRef !== 'undefined' && settingsRef) {
             settingsRef.child('profile/photo').remove();
         }
-    } catch(err) {
+    } catch (err) {
         console.warn("Gagal hapus foto Firebase:", err);
     }
 
@@ -3450,7 +3568,7 @@ async function handleSimpanProfil(e) {
                 bio: bio
             });
         }
-    } catch(err) {
+    } catch (err) {
         console.warn("Gagal simpan profil ke Firebase:", err);
     }
 
@@ -3540,9 +3658,9 @@ function handleStrukUpload(e) {
     }
 
     const reader = new FileReader();
-    reader.onload = function(evt) {
+    reader.onload = function (evt) {
         const img = new Image();
-        img.onload = function() {
+        img.onload = function () {
             const maxW = 720;
             const scale = img.width > maxW ? (maxW / img.width) : 1;
             const canvas = document.createElement('canvas');
@@ -3796,14 +3914,14 @@ function loadRecurringList() {
                 renderRecurringGrid();
             }
         }).catch(console.warn);
-    } catch (e) {}
+    } catch (e) { }
 }
 
 function saveRecurringLocalAndCloud() {
     localStorage.setItem('ditfur_recurring_list', JSON.stringify(recurringList));
     const obj = {};
     recurringList.forEach(item => { obj[item.id] = item; });
-    try { db.ref('keuangan/recurring').set(obj); } catch (e) {}
+    try { db.ref('keuangan/recurring').set(obj); } catch (e) { }
 }
 
 function bukaModalRecurring() {
@@ -3862,6 +3980,9 @@ async function catatRecurringNow(id) {
     item.lastPaidMonth = getCurrentMonthYearString();
     saveRecurringLocalAndCloud();
     renderRecurringGrid();
+    if (typeof recordSecurityLog === 'function') {
+        recordSecurityLog(`Catat Rutin (${item.jenis}): ${item.nama} (${formatRupiah(item.nominal)})`, item.jenis === 'PEMASUKAN' ? 'success' : 'warning');
+    }
     showToast(`"${item.nama}" berhasil dicatat!`, 'success');
 }
 
@@ -3958,14 +4079,14 @@ function loadKasbonList() {
                 renderKasbonGrid();
             }
         }).catch(console.warn);
-    } catch (e) {}
+    } catch (e) { }
 }
 
 function saveKasbonLocalAndCloud() {
     localStorage.setItem('ditfur_kasbon_list', JSON.stringify(kasbonList));
     const obj = {};
     kasbonList.forEach(item => { obj[item.id] = item; });
-    try { db.ref('keuangan/kasbon').set(obj); } catch (e) {}
+    try { db.ref('keuangan/kasbon').set(obj); } catch (e) { }
 }
 
 function bukaModalKasbon() {
@@ -4122,22 +4243,81 @@ function cetakLaporanPDF() {
     const vaultTitle = document.getElementById('sidebarBrandTitle')?.textContent || 'Adit Financial Vault';
     const ownerName = document.getElementById('headerGreetingNama')?.textContent || 'Aditya Pratama';
     const totalSaldo = document.getElementById('totalSaldoGabungan')?.textContent || 'Rp 0';
-    const pemasukan = document.getElementById('totalPemasukan')?.textContent || 'Rp 0';
-    const pengeluaran = document.getElementById('totalPengeluaran')?.textContent || 'Rp 0';
 
-    const walletRows = Object.keys(allSaldoData).map(k => {
-        const w = allSaldoData[k];
+    const periodState = getActivePeriodFilterState();
+    const datesCache = {
+        today: getTodayDateString(),
+        days3Ago: getDateDaysAgoString(2),
+        days7Ago: getDateDaysAgoString(6),
+        currentMonthYear: getCurrentMonthYearString()
+    };
+    const filterJenisEl = document.getElementById('filterJenis');
+    const filterJenis = filterJenisEl ? filterJenisEl.value : 'ALL';
+    const searchQuery = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+
+    const filteredList = Object.keys(allTransactionsData)
+        .map(k => allTransactionsData[k])
+        .filter(t => {
+            if (!matchesPeriodFilter(t.tanggal || '', periodState, datesCache)) return false;
+            if (filterJenis !== 'ALL' && t.jenis !== filterJenis) return false;
+            if (searchQuery) {
+                const nama = (t.nama || '').toLowerCase();
+                const kat = (t.kategori || '').toLowerCase();
+                const metode = (t.metode || '').toLowerCase();
+                const sub = (t.subMetode || '').toLowerCase();
+                if (!nama.includes(searchQuery) && !kat.includes(searchQuery) && !metode.includes(searchQuery) && !sub.includes(searchQuery)) {
+                    return false;
+                }
+            }
+            return true;
+        })
+        .sort((a, b) => {
+            const cmp = (b.tanggal || '').localeCompare(a.tanggal || '');
+            if (cmp !== 0) return cmp;
+            return (b.timestamp || 0) - (a.timestamp || 0);
+        });
+
+    let totalMasuk = 0;
+    let totalKeluar = 0;
+    filteredList.forEach(t => {
+        if (t.jenis === 'PEMASUKAN') totalMasuk += Number(t.nominal || 0);
+        else if (t.jenis === 'PENGELUARAN') totalKeluar += Number(t.nominal || 0);
+    });
+
+    const periodeSelect = document.getElementById('filterPeriodeTabel') || document.getElementById('filter-periode-ringkasan');
+    let periodeLabel = periodeSelect?.options[periodeSelect.selectedIndex]?.text || 'Semua Data';
+    if (periodState.mode === 'DETAIL') {
+        const thn = periodState.year === 'ALL' ? 'Semua Thn' : periodState.year;
+        const bln = periodState.month === 'ALL' ? 'Semua Bln' : (MONTH_NAMES[parseInt(periodState.month, 10) - 1] || periodState.month);
+        const mgg = periodState.week === 'ALL' ? 'Semua Mgg' : `Minggu ${periodState.week}`;
+        periodeLabel = `${thn} / ${bln} / ${mgg}`;
+    }
+    const jenisLabel = filterJenisEl?.options[filterJenisEl.selectedIndex]?.text || 'Semua Jenis';
+    const filterParts = [`Periode: ${periodeLabel}`, `Jenis: ${jenisLabel}`];
+    if (searchQuery) filterParts.push(`Pencarian: "${searchQuery}"`);
+
+    const walletRows = getSortedWalletKeys().map(k => {
+        const w = allSaldoData[k] || {};
         return `<tr><td>${w.nama || k}</td><td style="text-align:right;font-weight:700">${formatRupiah(w.saldo || 0)}</td></tr>`;
     }).join('');
 
-    const recentRows = Object.keys(allTransactionsData)
-        .map(k => allTransactionsData[k])
-        .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''))
-        .slice(0, 20)
-        .map(t => `<tr><td>${t.tanggal || ''}</td><td>${t.jenis || ''}</td><td>${t.nama || '-'}</td><td style="text-align:right">${formatRupiah(t.nominal || 0)}</td></tr>`)
-        .join('');
+    const txRows = filteredList.length > 0
+        ? filteredList.map(t => {
+            const akunDesc = (t.jenis === 'MUTASI')
+                ? `${AKUN_SALDO[t.subMetode] || t.subMetode} ➔ ${AKUN_SALDO[t.akunTujuan] || t.akunTujuan}`
+                : (t.metode === 'CASH' ? 'Cash' : `${t.metode || ''} (${AKUN_SALDO[t.subMetode] || t.subMetode || '-'})`);
+            return `<tr>
+                <td>${t.tanggal || ''}</td>
+                <td>${t.jenis || ''}</td>
+                <td>${t.kategori || 'Lain-lain'}</td>
+                <td>${akunDesc}</td>
+                <td>${t.nama || '-'}</td>
+                <td style="text-align:right;font-weight:600">${formatRupiah(t.nominal || 0)}</td>
+            </tr>`;
+        }).join('')
+        : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px">Tidak ada transaksi yang sesuai dengan filter.</td></tr>`;
 
-    const win = window.open('', '_blank', 'width=850,height=700');
+    const win = window.open('', '_blank', 'width=900,height=700');
     if (!win) {
         showToast('Izinkan popup browser untuk mencetak PDF!', 'warning');
         return;
@@ -4145,7 +4325,8 @@ function cetakLaporanPDF() {
     win.document.write(`<!DOCTYPE html><html><head><title>Laporan VIP - ${vaultTitle}</title>
         <style>
             body{font-family:Arial,sans-serif;padding:28px;color:#0f172a}
-            h1{margin:0;color:#b45309} .meta{color:#475569;font-size:13px;margin-bottom:20px}
+            h1{margin:0;color:#b45309} .meta{color:#475569;font-size:13px;margin-bottom:6px}
+            .filter-info{color:#0f172a;font-size:12px;background:#fef3c7;border:1px solid #fcd34d;padding:6px 10px;border-radius:6px;margin-bottom:18px;display:inline-block}
             .grid{display:flex;gap:12px;margin-bottom:20px}
             .box{flex:1;padding:12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
             table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px}
@@ -4154,15 +4335,16 @@ function cetakLaporanPDF() {
         </style></head><body>
         <h1>💎 ${vaultTitle}</h1>
         <div class="meta">Pemilik: <strong>${ownerName}</strong> • Dicetak: ${new Date().toLocaleString('id-ID')}</div>
+        <div class="filter-info"><strong>Filter Aktif:</strong> ${filterParts.join(' • ')} (${filteredList.length} transaksi)</div>
         <div class="grid">
-            <div class="box"><small>Total Saldo</small><br><strong>${totalSaldo}</strong></div>
-            <div class="box"><small>Pemasukan</small><br><strong>${pemasukan}</strong></div>
-            <div class="box"><small>Pengeluaran</small><br><strong>${pengeluaran}</strong></div>
+            <div class="box"><small>Total Saldo Saat Ini</small><br><strong>${totalSaldo}</strong></div>
+            <div class="box"><small>Pemasukan (Sesuai Filter)</small><br><strong>${formatRupiah(totalMasuk)}</strong></div>
+            <div class="box"><small>Pengeluaran (Sesuai Filter)</small><br><strong>${formatRupiah(totalKeluar)}</strong></div>
         </div>
         <h3>Saldo Dompet</h3>
         <table><thead><tr><th>Dompet</th><th style="text-align:right">Saldo</th></tr></thead><tbody>${walletRows}</tbody></table>
-        <h3>20 Transaksi Terakhir</h3>
-        <table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th style="text-align:right">Nominal</th></tr></thead><tbody>${recentRows}</tbody></table>
+        <h3>Riwayat Transaksi (${filteredList.length})</h3>
+        <table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Dompet / Metode</th><th>Keterangan</th><th style="text-align:right">Nominal</th></tr></thead><tbody>${txRows}</tbody></table>
         <script>window.onload=function(){window.print();}</script>
         </body></html>`);
     win.document.close();
@@ -4190,7 +4372,7 @@ function loadQuickPresets() {
 
 function saveQuickPresets() {
     localStorage.setItem('ditfur_quick_presets', JSON.stringify(quickPresets));
-    try { settingsRef.child('quick_presets').set(quickPresets); } catch (e) {}
+    try { settingsRef.child('quick_presets').set(quickPresets); } catch (e) { }
 }
 
 function bukaModalPreset() {
@@ -4240,6 +4422,9 @@ async function runQuickPreset(id) {
         timestamp: now,
         lastUpdated: now
     });
+    if (typeof recordSecurityLog === 'function') {
+        recordSecurityLog(`Quick Preset (${p.jenis}): ${p.nama} (${formatRupiah(p.nominal)})`, p.jenis === 'PEMASUKAN' ? 'success' : 'warning');
+    }
     showToast(`⚡ ${p.nama} (${formatRupiah(p.nominal)}) tercatat!`, 'success');
 }
 
@@ -4274,23 +4459,74 @@ function renderQuickPresets() {
 }
 
 // --------------------------------------------------------------------------
-// #10. LOG AKTIVITAS KEAMANAN & BIOMETRIK (WEBAUTHN)
+// #10. LOG AKTIVITAS KEAMANAN, TRANSAKSI & IP ADDRESS
 // --------------------------------------------------------------------------
+let _cachedPublicIp = '';
+
+function resolvePublicIp(callback) {
+    if (_cachedPublicIp) {
+        if (callback) callback(_cachedPublicIp);
+        return;
+    }
+    if (window.SystemLogger && typeof window.SystemLogger.fetchPublicIp === 'function') {
+        window.SystemLogger.fetchPublicIp((ip) => {
+            _cachedPublicIp = ip || '127.0.0.1';
+            if (callback) callback(_cachedPublicIp);
+        });
+    } else {
+        fetch('https://api.ipify.org?format=json')
+            .then(r => r.json())
+            .then(d => {
+                _cachedPublicIp = d.ip || '127.0.0.1';
+                if (callback) callback(_cachedPublicIp);
+            })
+            .catch(() => {
+                _cachedPublicIp = '127.0.0.1';
+                if (callback) callback(_cachedPublicIp);
+            });
+    }
+}
+
 function recordSecurityLog(eventText, status = 'info') {
     let logs = [];
     try {
         logs = JSON.parse(localStorage.getItem('ditfur_security_logs') || '[]');
-    } catch (e) {}
+    } catch (e) { }
 
-    logs.unshift({
+    const entryId = Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const entry = {
+        id: entryId,
         time: new Date().toLocaleString('id-ID'),
         event: eventText,
         status,
+        ip: _cachedPublicIp || 'Mendeteksi...',
         device: navigator.platform || 'Browser'
-    });
-    if (logs.length > 30) logs = logs.slice(0, 30);
+    };
+
+    logs.unshift(entry);
+    if (logs.length > 50) logs = logs.slice(0, 50);
     localStorage.setItem('ditfur_security_logs', JSON.stringify(logs));
     renderSecurityLogs();
+
+    if (!_cachedPublicIp) {
+        resolvePublicIp((ip) => {
+            try {
+                const current = JSON.parse(localStorage.getItem('ditfur_security_logs') || '[]');
+                const target = current.find(x => x.id === entryId);
+                if (target) {
+                    target.ip = ip;
+                    localStorage.setItem('ditfur_security_logs', JSON.stringify(current));
+                    renderSecurityLogs();
+                }
+            } catch (e) { }
+        });
+    }
+
+    if (window.SystemLogger && typeof window.SystemLogger.logUserActivity === 'function') {
+        try {
+            window.SystemLogger.logUserActivity(eventText, { status });
+        } catch (e) { }
+    }
 }
 
 function renderSecurityLogs() {
@@ -4299,7 +4535,7 @@ function renderSecurityLogs() {
     let logs = [];
     try {
         logs = JSON.parse(localStorage.getItem('ditfur_security_logs') || '[]');
-    } catch (e) {}
+    } catch (e) { }
 
     if (logs.length === 0) {
         el.innerHTML = '<div class="text-xs text-slate-500 text-center py-4">Belum ada catatan aktivitas keamanan.</div>';
@@ -4308,13 +4544,20 @@ function renderSecurityLogs() {
 
     el.innerHTML = logs.map(l => {
         const dotCls = l.status === 'success' ? 'bg-emerald-400' : (l.status === 'danger' ? 'bg-rose-500' : (l.status === 'warning' ? 'bg-amber-400' : 'bg-cyan-400'));
+        const ipBadge = `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono">IP: ${l.ip || '-'}</span>`;
         return `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80 text-xs">
             <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-2 h-2 rounded-full ${dotCls} shrink-0"></span>
-                <div class="truncate">
-                    <div class="font-semibold text-white truncate">${l.event}</div>
-                    <div class="text-[10px] text-slate-400">${l.time} • ${l.device}</div>
+                <div class="min-w-0">
+                    <div class="font-semibold text-white break-words">${l.event}</div>
+                    <div class="text-[10px] text-slate-400 flex flex-wrap items-center gap-1.5 mt-0.5">
+                        <span>${l.time}</span>
+                        <span>•</span>
+                        ${ipBadge}
+                        <span>•</span>
+                        <span>${l.device}</span>
+                    </div>
                 </div>
             </div>
         </div>`;
